@@ -1,0 +1,151 @@
+"use client";
+
+import React from 'react';
+import { format } from 'date-fns';
+import { Button } from '@/components/ui/button';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+  DialogFooter,
+  DialogClose,
+} from '@/components/ui/dialog';
+import { ScrollArea } from '@/components/ui/scroll-area';
+import type { InvoiceData } from '@/lib/types';
+import { Separator } from './ui/separator';
+
+interface InvoicePreviewModalProps {
+  isOpen: boolean;
+  onOpenChange: (open: boolean) => void;
+  invoiceData: InvoiceData | null;
+}
+
+export function InvoicePreviewModal({ isOpen, onOpenChange, invoiceData }: InvoicePreviewModalProps) {
+  if (!invoiceData) return null;
+
+  const subtotal = invoiceData.items.reduce((sum, item) => sum + item.quantity * item.rate, 0);
+  const taxAmount = subtotal * (invoiceData.taxRate / 100);
+  const total = subtotal + taxAmount;
+
+  // Placeholder for company info - ideally this would come from settings or user profile
+  const companyInfo = {
+    name: "Your Company LLC",
+    address: "123 Business Rd, Suite 456, City, State 78900",
+    email: "contact@yourcompany.com",
+    phone: "(555) 123-4567"
+  };
+
+  return (
+    <Dialog open={isOpen} onOpenChange={onOpenChange}>
+      <DialogContent className="max-w-4xl font-body" aria-labelledby="invoice-preview-title">
+        <DialogHeader>
+          <DialogTitle id="invoice-preview-title" className="font-headline text-2xl text-primary">Invoice Preview</DialogTitle>
+          <DialogDescription className="font-body">Review the invoice details below.</DialogDescription>
+        </DialogHeader>
+        
+        <ScrollArea className="max-h-[70vh] p-1">
+          <div className="p-6 border rounded-lg bg-card text-card-foreground min-w-[700px]">
+            {/* Header */}
+            <div className="flex justify-between items-start mb-8">
+              <div>
+                <h1 className="text-3xl font-headline font-bold text-primary">{companyInfo.name}</h1>
+                <p>{companyInfo.address}</p>
+                <p>{companyInfo.email} | {companyInfo.phone}</p>
+              </div>
+              <div className="text-right">
+                <h2 className="text-2xl font-headline font-semibold text-primary">INVOICE</h2>
+                <p><strong>Invoice #:</strong> {invoiceData.invoiceNumber}</p>
+                <p><strong>Date:</strong> {format(invoiceData.invoiceDate, 'PPP')}</p>
+                <p><strong>Due Date:</strong> {format(invoiceData.dueDate, 'PPP')}</p>
+              </div>
+            </div>
+
+            {/* Bill To */}
+            <div className="mb-8">
+              <h3 className="font-headline text-lg font-semibold mb-1 text-primary">BILL TO:</h3>
+              <p>{invoiceData.customer.name}</p>
+              <p>{invoiceData.customer.address}</p>
+              <p>{invoiceData.customer.email}</p>
+              {invoiceData.customer.phone && <p>{invoiceData.customer.phone}</p>}
+            </div>
+
+            <Separator className="my-4" />
+
+            {/* Items Table */}
+            <table className="w-full mb-8">
+              <thead>
+                <tr className="border-b bg-muted">
+                  <th className="text-left p-2 font-headline">Description</th>
+                  <th className="text-right p-2 font-headline">Quantity</th>
+                  <th className="text-right p-2 font-headline">Rate</th>
+                  <th className="text-right p-2 font-headline">Amount</th>
+                </tr>
+              </thead>
+              <tbody>
+                {invoiceData.items.map((item) => (
+                  <tr key={item.id} className="border-b">
+                    <td className="p-2">{item.description}</td>
+                    <td className="text-right p-2">{item.quantity}</td>
+                    <td className="text-right p-2">${item.rate.toFixed(2)}</td>
+                    <td className="text-right p-2">${(item.quantity * item.rate).toFixed(2)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            
+            <Separator className="my-4" />
+
+            {/* Summary */}
+            <div className="flex justify-end mb-8">
+              <div className="w-1/3">
+                <div className="flex justify-between mb-1">
+                  <span>Subtotal:</span>
+                  <span>${subtotal.toFixed(2)}</span>
+                </div>
+                <div className="flex justify-between mb-1">
+                  <span>Tax ({invoiceData.taxRate}%):</span>
+                  <span>${taxAmount.toFixed(2)}</span>
+                </div>
+                <div className="flex justify-between font-bold text-lg text-primary border-t pt-1 mt-1">
+                  <span>Total:</span>
+                  <span>${total.toFixed(2)}</span>
+                </div>
+              </div>
+            </div>
+
+            {/* Payment Terms & Notes */}
+            {invoiceData.paymentTerms && (
+              <div className="mb-4">
+                <h4 className="font-headline font-semibold mb-1">Payment Terms:</h4>
+                <p className="text-sm">{invoiceData.paymentTerms}</p>
+              </div>
+            )}
+            
+            <div className="mt-8 text-center text-xs text-muted-foreground">
+              <p>Thank you for your business!</p>
+            </div>
+          </div>
+        </ScrollArea>
+
+        <DialogFooter className="mt-4">
+          <DialogClose asChild>
+            <Button type="button" variant="outline" className="font-body">
+              Close
+            </Button>
+          </DialogClose>
+          {/* Placeholder for actual PDF download logic */}
+          <Button 
+            type="button" 
+            className="font-body bg-primary hover:bg-primary/90" 
+            onClick={() => alert("PDF Download functionality to be implemented.")}
+            aria-label="Download Invoice as PDF (placeholder)"
+          >
+            Download PDF (placeholder)
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
