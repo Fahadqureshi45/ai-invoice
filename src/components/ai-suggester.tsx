@@ -1,3 +1,4 @@
+
 "use client";
 
 import type { ChangeEvent } from 'react';
@@ -19,10 +20,14 @@ export function AISuggester({ onSuggestionSelect }: AISuggesterProps) {
   const [keywords, setKeywords] = useState('');
   const [suggestions, setSuggestions] = useState<SuggestedItem[]>([]);
   const [isLoading, setIsLoading] = useState(false);
+  const [noSuggestionsFound, setNoSuggestionsFound] = useState(false);
   const { toast } = useToast();
 
   const handleInputChange = (e: ChangeEvent<HTMLInputElement>) => {
     setKeywords(e.target.value);
+    if (noSuggestionsFound) {
+      setNoSuggestionsFound(false); // Reset if user types new keywords
+    }
   };
 
   const fetchSuggestions = async () => {
@@ -36,6 +41,7 @@ export function AISuggester({ onSuggestionSelect }: AISuggesterProps) {
     }
     setIsLoading(true);
     setSuggestions([]);
+    setNoSuggestionsFound(false);
     const result = await getAiSuggestions(keywords);
     setIsLoading(false);
 
@@ -48,11 +54,7 @@ export function AISuggester({ onSuggestionSelect }: AISuggesterProps) {
     } else if (result.suggestions && result.suggestions.length > 0) {
       setSuggestions(result.suggestions);
     } else {
-       toast({
-        title: 'No Suggestions',
-        description: 'No suggestions found for the given keywords. Try different keywords.',
-        variant: 'default',
-      });
+      setNoSuggestionsFound(true);
     }
   };
 
@@ -86,7 +88,13 @@ export function AISuggester({ onSuggestionSelect }: AISuggesterProps) {
             <span className="ml-2 font-body">Suggest</span>
           </Button>
         </div>
-        {suggestions.length > 0 && (
+        {isLoading && (
+          <div className="text-center p-4 font-body text-muted-foreground">
+            <Loader2 className="h-5 w-5 animate-spin inline mr-2" />
+            Loading suggestions...
+          </div>
+        )}
+        {!isLoading && suggestions.length > 0 && (
           <ScrollArea className="h-40 rounded-md border p-2">
             <ul className="space-y-2">
               {suggestions.map((suggestion, index) => (
@@ -103,6 +111,11 @@ export function AISuggester({ onSuggestionSelect }: AISuggesterProps) {
               ))}
             </ul>
           </ScrollArea>
+        )}
+        {!isLoading && suggestions.length === 0 && noSuggestionsFound && (
+           <p className="text-center p-4 font-body text-muted-foreground">
+            No suggestions found for the given keywords. Try different keywords.
+          </p>
         )}
       </CardContent>
     </Card>
