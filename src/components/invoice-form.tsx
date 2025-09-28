@@ -93,7 +93,7 @@ const paymentMethodPlaceholders = {
   bank: 'Bank Name: Your Bank\nAccount Number: 123456789\nRouting Number: 987654321',
   paypal: 'your.email@example.com',
   binance: 'Your Binance Pay ID',
-  crypto: 'BTC: your-btc-address-here\nETH: your-eth-address-here',
+  crypto: 'BTC: your-btc-address-here',
 };
 
 export default function InvoiceForm({ onInvoiceSaved, setInvoices }: InvoiceFormProps) {
@@ -728,7 +728,7 @@ export default function InvoiceForm({ onInvoiceSaved, setInvoices }: InvoiceForm
                       }
                     </FormLabel>
                     <FormControl>
-                      {watchedPaymentMethod === 'bank' || watchedPaymentMethod === 'crypto' ? (
+                      {watchedPaymentMethod === 'bank' ? (
                          <Textarea 
                             placeholder={paymentMethodPlaceholders[watchedPaymentMethod]} 
                             {...field} 
@@ -897,3 +897,5 @@ export default function InvoiceForm({ onInvoiceSaved, setInvoices }: InvoiceForm
     </Form>
   );
 }
+
+    
