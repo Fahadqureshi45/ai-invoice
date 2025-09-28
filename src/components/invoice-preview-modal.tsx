@@ -68,9 +68,10 @@ export function InvoicePreviewModal({ isOpen, onOpenChange, invoiceData }: Invoi
         const pdf = new jsPDF('p', 'mm', 'a4');
         const pdfWidth = pdf.internal.pageSize.getWidth();
         const pdfHeight = pdf.internal.pageSize.getHeight();
-        const canvasWidth = canvas.width;
-        const canvasHeight = canvas.height;
-        const ratio = canvasWidth / canvasHeight;
+        const imgWidth = canvas.width;
+        const imgHeight = canvas.height;
+        const ratio = imgWidth / imgHeight;
+        
         let width = pdfWidth;
         let height = width / ratio;
 
@@ -78,13 +79,8 @@ export function InvoicePreviewModal({ isOpen, onOpenChange, invoiceData }: Invoi
           height = pdfHeight;
           width = height * ratio;
         }
-
-        const x = (pdfWidth - width) / 2;
-        const y = 0;
-
-
-        pdf.addImage(imgData, 'PNG', x, y, width, height);
-
+        
+        pdf.addImage(imgData, 'PNG', 0, 0, width, height);
         pdf.save(`invoice-${invoiceData.invoiceNumber}.pdf`);
       });
     }
@@ -249,7 +245,3 @@ export function InvoicePreviewModal({ isOpen, onOpenChange, invoiceData }: Invoi
     </Dialog>
   );
 }
-
-    
-
-    
