@@ -592,8 +592,7 @@ export default function InvoiceForm({ onInvoiceSaved, setInvoices }: InvoiceForm
            )}
         </InvoiceSection>
 
-        <InvoiceSection title="Notes & Terms">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+        <InvoiceSection title="Payment Options">
             <FormField
               control={form.control}
               name="paymentTerms"
@@ -607,6 +606,9 @@ export default function InvoiceForm({ onInvoiceSaved, setInvoices }: InvoiceForm
                 </FormItem>
               )}
             />
+        </InvoiceSection>
+
+        <InvoiceSection title="Notes">
             <FormField
               control={form.control}
               name="notes"
@@ -620,7 +622,6 @@ export default function InvoiceForm({ onInvoiceSaved, setInvoices }: InvoiceForm
                 </FormItem>
               )}
             />
-          </div>
         </InvoiceSection>
 
         <InvoiceSection title="Summary">
