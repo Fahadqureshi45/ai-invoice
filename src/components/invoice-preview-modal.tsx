@@ -18,6 +18,8 @@ import type { InvoiceData } from '@/lib/types';
 import { getCurrencySymbol } from '@/lib/currencies';
 import { Separator } from './ui/separator';
 import Image from 'next/image';
+import jsPDF from 'jspdf';
+import html2canvas from 'html2canvas';
 
 interface InvoicePreviewModalProps {
   isOpen: boolean;
@@ -57,6 +59,36 @@ export function InvoicePreviewModal({ isOpen, onOpenChange, invoiceData }: Invoi
 
   const titleId = "invoice-preview-title";
   const descriptionId = "invoice-preview-description";
+  
+  const handleDownloadPdf = () => {
+    const input = document.getElementById('invoice-preview-content');
+    if (input) {
+      html2canvas(input, { scale: 2 }).then((canvas) => {
+        const imgData = canvas.toDataURL('image/png');
+        const pdf = new jsPDF('p', 'mm', 'a4');
+        const pdfWidth = pdf.internal.pageSize.getWidth();
+        const pdfHeight = pdf.internal.pageSize.getHeight();
+        const canvasWidth = canvas.width;
+        const canvasHeight = canvas.height;
+        const ratio = canvasWidth / canvasHeight;
+        const width = pdfWidth;
+        const height = width / ratio;
+
+        let position = 0;
+        let heightLeft = height;
+
+        if (height <= pdfHeight) {
+          pdf.addImage(imgData, 'PNG', 0, 0, width, height);
+        } else {
+          // Fallback for very long invoices, though not perfect.
+           pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, pdfHeight * (pdfWidth / canvasWidth) * (canvasHeight/pdfHeight)  );
+        }
+
+        pdf.save(`invoice-${invoiceData.invoiceNumber}.pdf`);
+      });
+    }
+  };
+
 
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
@@ -205,8 +237,8 @@ export function InvoicePreviewModal({ isOpen, onOpenChange, invoiceData }: Invoi
           <Button 
             type="button" 
             className="font-body bg-primary hover:bg-primary/90" 
-            onClick={() => alert("PDF Download functionality to be implemented.")}
-            aria-label="Download Invoice as PDF (placeholder)"
+            onClick={handleDownloadPdf}
+            aria-label="Download Invoice as PDF"
           >
             Download PDF
           </Button>
