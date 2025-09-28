@@ -1,3 +1,4 @@
+
 export interface InvoiceItem {
   id: string;
   description: string;
@@ -13,6 +14,7 @@ export interface CustomerInfo {
 }
 
 export interface InvoiceData {
+  id: string;
   customer: CustomerInfo;
   invoiceNumber: string;
   invoiceDate: Date;

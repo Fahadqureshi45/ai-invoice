@@ -31,7 +31,7 @@ import { InvoiceSection } from '@/components/invoice-section';
 import { AISuggester } from '@/components/ai-suggester';
 import { InvoicePreviewModal } from '@/components/invoice-preview-modal';
 import type { InvoiceData, InvoiceItem, SuggestedItem } from '@/lib/types';
-import { PlusCircle, Trash2, Eye, Download } from 'lucide-react';
+import { PlusCircle, Trash2, Eye, Download, Save } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { Separator } from './ui/separator';
 
@@ -43,6 +43,7 @@ const invoiceItemSchema = z.object({
 });
 
 const invoiceFormSchema = z.object({
+  id: z.string(),
   customer: z.object({
     name: z.string().min(1, "Customer name is required"),
     email: z.string().email("Invalid email address"),
@@ -57,7 +58,12 @@ const invoiceFormSchema = z.object({
   taxRate: z.number().min(0, "Tax rate cannot be negative").max(100, "Tax rate cannot exceed 100"),
 });
 
-export default function InvoiceForm() {
+interface InvoiceFormProps {
+  onInvoiceSaved: (invoice: InvoiceData) => void;
+  setInvoices: React.Dispatch<React.SetStateAction<InvoiceData[]>>;
+}
+
+export default function InvoiceForm({ onInvoiceSaved, setInvoices }: InvoiceFormProps) {
   const { toast } = useToast();
   const [isPreviewOpen, setIsPreviewOpen] = useState(false);
   const [currentInvoiceDataForPreview, setCurrentInvoiceDataForPreview] = useState<InvoiceData | null>(null);
@@ -65,12 +71,13 @@ export default function InvoiceForm() {
   const form = useForm<InvoiceData>({
     resolver: zodResolver(invoiceFormSchema),
     defaultValues: {
+      id: '',
       customer: { name: '', email: '', address: '', phone: '' },
-      invoiceNumber: '', // Placeholder, will be set in useEffect
-      invoiceDate: new Date(0), // Placeholder, will be set in useEffect
-      dueDate: new Date(0), // Placeholder, will be set in useEffect
+      invoiceNumber: '',
+      invoiceDate: undefined,
+      dueDate: undefined,
       paymentTerms: 'Net 30 Days',
-      items: [{ id: 'initial-item-0', description: '', quantity: 1, rate: 0 }], // Placeholder ID
+      items: [{ id: '', description: '', quantity: 1, rate: 0 }],
       taxRate: 0,
     },
   });
@@ -81,51 +88,75 @@ export default function InvoiceForm() {
   });
 
   useEffect(() => {
+    try {
+      const savedInvoicesRaw = localStorage.getItem('invoices');
+      if (savedInvoicesRaw) {
+        const savedInvoices = JSON.parse(savedInvoicesRaw, (key, value) => {
+          if (key === 'invoiceDate' || key === 'dueDate') {
+            return new Date(value);
+          }
+          return value;
+        });
+        setInvoices(savedInvoices);
+      }
+    } catch (error) {
+      console.error("Failed to load invoices from local storage:", error);
+       toast({
+        title: "Error",
+        description: "Could not load saved invoices.",
+        variant: "destructive",
+      });
+    }
+
+    const initialId = crypto.randomUUID();
     const initialInvoiceNumber = `INV-${new Date().getFullYear()}-${String(Math.floor(Math.random() * 10000)).padStart(4, '0')}`;
     const initialInvoiceDate = new Date();
     const initialDueDate = new Date();
     initialDueDate.setDate(initialInvoiceDate.getDate() + 30);
     const initialFirstItemId = crypto.randomUUID();
 
-    const currentValues = form.getValues();
-    const updatedItems = currentValues.items.map((item, index) => {
-      if (index === 0 && item.id === 'initial-item-0') {
-        return { ...item, id: initialFirstItemId };
-      }
-      return item;
-    });
-
     form.reset({
-      ...currentValues,
+      ...form.getValues(),
+      id: initialId,
       invoiceNumber: initialInvoiceNumber,
       invoiceDate: initialInvoiceDate,
       dueDate: initialDueDate,
-      items: updatedItems,
+      items: [{ id: initialFirstItemId, description: '', quantity: 1, rate: 0 }],
     });
-  }, [form]); // form object is stable, this runs once on mount
+  }, [form, setInvoices, toast]); 
 
   const watchedItems = form.watch("items");
   const watchedTaxRate = form.watch("taxRate");
 
-  // Derived values - no need for useState or useEffect for these
   const subtotal = watchedItems.reduce((sum, item) => sum + (item.quantity * item.rate), 0);
   const taxAmount = subtotal * (watchedTaxRate / 100);
   const total = subtotal + taxAmount;
 
   const onSubmit = (data: InvoiceData) => {
     console.log("Invoice Data:", data);
+    try {
+      const savedInvoicesRaw = localStorage.getItem('invoices');
+      const savedInvoices = savedInvoicesRaw ? JSON.parse(savedInvoicesRaw) : [];
+      const updatedInvoices = [...savedInvoices, data];
+      localStorage.setItem('invoices', JSON.stringify(updatedInvoices));
+      onInvoiceSaved(data);
+      toast({
+        title: "Invoice Saved",
+        description: "Your invoice has been saved successfully.",
+      });
+    } catch (error) {
+       console.error("Failed to save invoice to local storage:", error);
+       toast({
+        title: "Error",
+        description: "Could not save the invoice.",
+        variant: "destructive",
+      });
+    }
+
+    // This is where you would typically generate the PDF.
+    // For now, we just open the preview.
     setCurrentInvoiceDataForPreview(data);
     setIsPreviewOpen(true);
-    // The guideline says: "Use toast components for only displaying errors"
-    // This toast below is not an error, so it should ideally be removed or rethought.
-    // For now, as it's tied to submission success, we can keep it but be mindful.
-    // A better approach might be a confirmation message within the modal or a redirect.
-    // However, since it indicates a "Preview" which is a form of success, it's borderline.
-    // Will leave it as is for now as "resolve errors" is the primary goal.
-    toast({
-      title: "Invoice Submitted (Preview)",
-      description: "Invoice data logged to console and preview generated.",
-    });
   };
 
   const handleAddItem = () => {
@@ -138,10 +169,6 @@ export default function InvoiceForm() {
       description: suggestion.description,
       quantity: 1,
       rate: suggestion.rate,
-    });
-     toast({ // This is also not an error toast. Should be removed per guidelines.
-      title: "Item Added",
-      description: `Added "${suggestion.description}" from AI suggestions.`,
     });
   };
   
@@ -246,7 +273,7 @@ export default function InvoiceForm() {
                   <FormItem className="flex flex-col">
                     <FormLabel>Invoice Date</FormLabel>
                     <DatePicker 
-                      value={field.value && field.value.getTime() === new Date(0).getTime() ? undefined : field.value} 
+                      value={field.value} 
                       onChange={field.onChange} 
                       className="font-body"
                     />
@@ -261,7 +288,7 @@ export default function InvoiceForm() {
                   <FormItem className="flex flex-col">
                     <FormLabel>Due Date</FormLabel>
                      <DatePicker 
-                      value={field.value && field.value.getTime() === new Date(0).getTime() ? undefined : field.value} 
+                      value={field.value} 
                       onChange={field.onChange} 
                       className="font-body"
                     />
@@ -406,10 +433,10 @@ export default function InvoiceForm() {
 
         <div className="flex justify-end space-x-4 pt-8">
           <Button type="button" variant="outline" onClick={handlePreview} className="font-body">
-            <Eye className="mr-2 h-4 w-4" /> Preview Invoice
+            <Eye className="mr-2 h-4 w-4" /> Preview
           </Button>
           <Button type="submit" className="font-body bg-primary hover:bg-primary/90">
-            <Download className="mr-2 h-4 w-4" /> Generate & Download PDF
+            <Save className="mr-2 h-4 w-4" /> Save & Preview
           </Button>
         </div>
       </form>

@@ -1,3 +1,4 @@
+
 "use client";
 
 import React from 'react';
@@ -39,7 +40,7 @@ export function InvoicePreviewModal({ isOpen, onOpenChange, invoiceData }: Invoi
 
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-4xl font-body" aria-labelledby="invoice-preview-title" aria-describedby="invoice-preview-description">
+      <DialogContent className="max-w-4xl font-body" aria-describedby="invoice-preview-description">
         <DialogHeader>
           <DialogTitle id="invoice-preview-title" className="font-headline text-2xl text-primary">Invoice Preview</DialogTitle>
           <DialogDescription id="invoice-preview-description" className="font-body">Review the invoice details below.</DialogDescription>
