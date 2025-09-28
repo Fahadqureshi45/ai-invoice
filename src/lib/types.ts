@@ -37,3 +37,8 @@ export interface InvoiceData {
   shippingCost?: number;
   notes?: string;
 }
+
+export interface SuggestedItem {
+    description: string;
+    rate: number;
+}
