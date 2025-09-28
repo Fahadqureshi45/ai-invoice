@@ -169,6 +169,11 @@ export function InvoicePreviewModal({ isOpen, onOpenChange, invoiceData }: Invoi
                 <div>
                   <h4 className="font-headline font-semibold mb-1 text-card-foreground">Payment Method</h4>
                   <p>{paymentMethodLabels[invoiceData.paymentMethod]}</p>
+                   {invoiceData.paymentDetails && (
+                    <div className="whitespace-pre-wrap p-2 mt-1 bg-muted rounded-md text-xs">
+                      {invoiceData.paymentDetails}
+                    </div>
+                  )}
                 </div>
               )}
               {invoiceData.paymentTerms && (

@@ -74,6 +74,7 @@ const invoiceFormSchema = z.object({
   dueDate: z.date({ required_error: "Due date is required" }),
   currency: z.string().min(1, "Currency is required"),
   paymentMethod: z.enum(['bank', 'paypal', 'binance', 'crypto']),
+  paymentDetails: z.string().optional(),
   paymentTerms: z.string().optional(),
   notes: z.string().optional(),
   items: z.array(invoiceItemSchema).min(1, "At least one item is required"),
@@ -87,6 +88,13 @@ interface InvoiceFormProps {
   onInvoiceSaved: (invoice: InvoiceData) => void;
   setInvoices: React.Dispatch<React.SetStateAction<InvoiceData[]>>;
 }
+
+const paymentMethodPlaceholders = {
+  bank: 'Bank Name: Your Bank\nAccount Number: 123456789\nRouting Number: 987654321',
+  paypal: 'your.email@example.com',
+  binance: 'Your Binance Pay ID',
+  crypto: 'BTC: your-btc-address-here\nETH: your-eth-address-here',
+};
 
 export default function InvoiceForm({ onInvoiceSaved, setInvoices }: InvoiceFormProps) {
   const { toast } = useToast();
@@ -105,6 +113,7 @@ export default function InvoiceForm({ onInvoiceSaved, setInvoices }: InvoiceForm
       dueDate: undefined,
       currency: 'USD',
       paymentMethod: 'bank',
+      paymentDetails: '',
       paymentTerms: 'Net 30 Days',
       notes: 'Thank you for your business!',
       items: [{ id: '', description: '', quantity: 1, rate: 0 }],
@@ -172,6 +181,7 @@ export default function InvoiceForm({ onInvoiceSaved, setInvoices }: InvoiceForm
       discountValue: 0,
       shippingCost: 0,
       paymentMethod: 'bank',
+      paymentDetails: '',
       notes: 'Thank you for your business!',
       paymentTerms: 'Net 30 Days',
     };
@@ -185,6 +195,7 @@ export default function InvoiceForm({ onInvoiceSaved, setInvoices }: InvoiceForm
   const watchedCompany = form.watch("company");
   const watchedLogoUrl = form.watch("company.logoUrl");
   const watchedCurrency = form.watch("currency");
+  const watchedPaymentMethod = form.watch("paymentMethod");
   
   const currencySymbol = getCurrencySymbol(watchedCurrency);
 
@@ -654,6 +665,7 @@ export default function InvoiceForm({ onInvoiceSaved, setInvoices }: InvoiceForm
         </InvoiceSection>
 
         <InvoiceSection title="Payment Detail">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
             <FormField
               control={form.control}
               name="paymentMethod"
@@ -662,7 +674,10 @@ export default function InvoiceForm({ onInvoiceSaved, setInvoices }: InvoiceForm
                   <FormLabel>Select Payment Method</FormLabel>
                   <FormControl>
                     <RadioGroup
-                      onValueChange={field.onChange}
+                      onValueChange={(value) => {
+                        field.onChange(value);
+                        form.setValue('paymentDetails', ''); // Reset details on change
+                      }}
                       defaultValue={field.value}
                       className="flex flex-col space-y-1"
                     >
@@ -670,33 +685,25 @@ export default function InvoiceForm({ onInvoiceSaved, setInvoices }: InvoiceForm
                         <FormControl>
                           <RadioGroupItem value="bank" />
                         </FormControl>
-                        <FormLabel className="font-normal">
-                          Bank details
-                        </FormLabel>
+                        <FormLabel className="font-normal">Bank details</FormLabel>
                       </FormItem>
                       <FormItem className="flex items-center space-x-3 space-y-0">
                         <FormControl>
                           <RadioGroupItem value="paypal" />
                         </FormControl>
-                        <FormLabel className="font-normal">
-                          PayPal
-                        </FormLabel>
+                        <FormLabel className="font-normal">PayPal</FormLabel>
                       </FormItem>
                       <FormItem className="flex items-center space-x-3 space-y-0">
                         <FormControl>
                           <RadioGroupItem value="binance" />
                         </FormControl>
-                        <FormLabel className="font-normal">
-                          Binance Pay
-                        </FormLabel>
+                        <FormLabel className="font-normal">Binance Pay</FormLabel>
                       </FormItem>
-                       <FormItem className="flex items-center space-x-3 space-y-0">
+                      <FormItem className="flex items-center space-x-3 space-y-0">
                         <FormControl>
                           <RadioGroupItem value="crypto" />
                         </FormControl>
-                        <FormLabel className="font-normal">
-                          Crypto Currency
-                        </FormLabel>
+                        <FormLabel className="font-normal">Crypto Currency</FormLabel>
                       </FormItem>
                     </RadioGroup>
                   </FormControl>
@@ -704,6 +711,43 @@ export default function InvoiceForm({ onInvoiceSaved, setInvoices }: InvoiceForm
                 </FormItem>
               )}
             />
+             {watchedPaymentMethod && (
+              <FormField
+                control={form.control}
+                name="paymentDetails"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>
+                      {
+                        {
+                          bank: 'Bank Account Details',
+                          paypal: 'PayPal Email',
+                          binance: 'Binance Pay ID',
+                          crypto: 'Crypto Wallet Address',
+                        }[watchedPaymentMethod]
+                      }
+                    </FormLabel>
+                    <FormControl>
+                      {watchedPaymentMethod === 'bank' || watchedPaymentMethod === 'crypto' ? (
+                         <Textarea 
+                            placeholder={paymentMethodPlaceholders[watchedPaymentMethod]} 
+                            {...field} 
+                            className="font-body h-24"
+                        />
+                      ) : (
+                        <Input 
+                            placeholder={paymentMethodPlaceholders[watchedPaymentMethod]} 
+                            {...field} 
+                            className="font-body"
+                        />
+                      )}
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            )}
+          </div>
         </InvoiceSection>
 
         <InvoiceSection title="Notes">

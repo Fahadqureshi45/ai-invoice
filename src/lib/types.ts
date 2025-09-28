@@ -30,6 +30,7 @@ export interface InvoiceData {
   dueDate: Date;
   currency: string;
   paymentMethod: 'bank' | 'paypal' | 'binance' | 'crypto';
+  paymentDetails?: string;
   paymentTerms?: string;
   items: InvoiceItem[];
   taxRate: number; // Percentage
