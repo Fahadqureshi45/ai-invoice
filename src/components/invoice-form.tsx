@@ -112,7 +112,7 @@ export default function InvoiceForm({ onInvoiceSaved, setInvoices }: InvoiceForm
     },
   });
 
-  const { fields, append, remove } = useFieldArray({
+  const { fields, append, remove, update } = useFieldArray({
     control: form.control,
     name: "items",
   });
@@ -133,25 +133,7 @@ export default function InvoiceForm({ onInvoiceSaved, setInvoices }: InvoiceForm
       const savedCompanyInfoRaw = localStorage.getItem('companyInfo');
       const savedCompanyInfo = savedCompanyInfoRaw ? JSON.parse(savedCompanyInfoRaw) : {};
 
-      const initialId = crypto.randomUUID();
-      const initialInvoiceNumber = `INV-${new Date().getFullYear()}-${String(Math.floor(Math.random() * 10000)).padStart(4, '0')}`;
-      const initialInvoiceDate = new Date();
-      const initialDueDate = new Date();
-      initialDueDate.setDate(initialInvoiceDate.getDate() + 30);
-      const initialFirstItemId = crypto.randomUUID();
-
-      form.reset({
-        ...form.getValues(),
-        id: initialId,
-        company: {
-          ...form.getValues().company,
-          ...savedCompanyInfo,
-        },
-        invoiceNumber: initialInvoiceNumber,
-        invoiceDate: initialInvoiceDate,
-        dueDate: initialDueDate,
-        items: [{ id: initialFirstItemId, description: '', quantity: 1, rate: 0 }],
-      });
+      form.reset(getNewInvoiceData(savedCompanyInfo));
     } catch (error) {
       console.error("Failed to load data from local storage:", error);
        toast({
@@ -161,6 +143,35 @@ export default function InvoiceForm({ onInvoiceSaved, setInvoices }: InvoiceForm
       });
     }
   }, []); 
+
+  const getNewInvoiceData = (companyInfo: Partial<InvoiceData['company']>): InvoiceData => {
+    const initialId = crypto.randomUUID();
+    const initialInvoiceNumber = `INV-${new Date().getFullYear()}-${String(Math.floor(Math.random() * 10000)).padStart(4, '0')}`;
+    const initialInvoiceDate = new Date();
+    const initialDueDate = new Date();
+    initialDueDate.setDate(initialInvoiceDate.getDate() + 30);
+    const initialFirstItemId = crypto.randomUUID();
+
+    return {
+      ...form.getValues(),
+      id: initialId,
+      company: {
+        ...form.getValues().company,
+        ...companyInfo,
+      },
+      customer: { name: '', email: '', address: '', phone: '' },
+      invoiceNumber: initialInvoiceNumber,
+      invoiceDate: initialInvoiceDate,
+      dueDate: initialDueDate,
+      items: [{ id: initialFirstItemId, description: '', quantity: 1, rate: 0 }],
+      taxRate: 0,
+      discountType: 'percentage',
+      discountValue: 0,
+      shippingCost: 0,
+      notes: 'Thank you for your business!',
+      paymentTerms: 'Net 30 Days',
+    };
+  };
 
   const watchedItems = form.watch("items");
   const watchedTaxRate = form.watch("taxRate");
@@ -216,9 +227,18 @@ export default function InvoiceForm({ onInvoiceSaved, setInvoices }: InvoiceForm
       localStorage.setItem('invoices', JSON.stringify(updatedInvoices));
       onInvoiceSaved(data);
       toast({
-        title: "Invoice Saved",
-        description: "Your invoice has been saved successfully.",
+        title: "Invoice Created",
+        description: "Your invoice has been saved and is ready for preview.",
       });
+
+      setCurrentInvoiceDataForPreview(data);
+      setIsPreviewOpen(true);
+      
+      // After saving, reset fields for a new invoice but keep company info
+      const savedCompanyInfoRaw = localStorage.getItem('companyInfo');
+      const savedCompanyInfo = savedCompanyInfoRaw ? JSON.parse(savedCompanyInfoRaw) : {};
+      form.reset(getNewInvoiceData(savedCompanyInfo));
+
     } catch (error) {
        console.error("Failed to save invoice to local storage:", error);
        toast({
@@ -227,9 +247,6 @@ export default function InvoiceForm({ onInvoiceSaved, setInvoices }: InvoiceForm
         variant: "destructive",
       });
     }
-
-    setCurrentInvoiceDataForPreview(data);
-    setIsPreviewOpen(true);
   };
 
   const handleAddItem = () => {
@@ -785,5 +802,7 @@ export default function InvoiceForm({ onInvoiceSaved, setInvoices }: InvoiceForm
     
 
 
+
+    
 
     
