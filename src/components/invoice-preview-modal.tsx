@@ -156,11 +156,11 @@ export function InvoicePreviewModal({ isOpen, onOpenChange, invoiceData }: Invoi
               </div>
             </div>
 
-            {/* Payment Terms & Notes */}
+            {/* Terms & Notes */}
             <div className="space-y-4 text-sm text-muted-foreground">
               {invoiceData.paymentTerms && (
                 <div>
-                  <h4 className="font-headline font-semibold mb-1 text-card-foreground">Payment Terms</h4>
+                  <h4 className="font-headline font-semibold mb-1 text-card-foreground">Terms</h4>
                   <p className="whitespace-pre-wrap">{invoiceData.paymentTerms}</p>
                 </div>
               )}
@@ -197,3 +197,5 @@ export function InvoicePreviewModal({ isOpen, onOpenChange, invoiceData }: Invoi
     </Dialog>
   );
 }
+
+    

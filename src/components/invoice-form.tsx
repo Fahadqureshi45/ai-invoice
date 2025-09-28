@@ -599,7 +599,7 @@ export default function InvoiceForm({ onInvoiceSaved, setInvoices }: InvoiceForm
               name="paymentTerms"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Payment Terms</FormLabel>
+                  <FormLabel>Terms</FormLabel>
                   <FormControl>
                     <Textarea placeholder="e.g., Net 30, Payment due upon receipt" {...field} className="font-body h-24"/>
                   </FormControl>
@@ -739,5 +739,7 @@ export default function InvoiceForm({ onInvoiceSaved, setInvoices }: InvoiceForm
     </Form>
   );
 }
+
+    
 
     
