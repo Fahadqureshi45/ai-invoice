@@ -18,6 +18,7 @@ export interface CompanyInfo {
   address: string;
   email: string;
   phone?: string;
+  logoUrl?: string;
 }
 
 export interface InvoiceData {

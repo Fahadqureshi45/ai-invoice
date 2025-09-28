@@ -31,9 +31,10 @@ import { InvoiceSection } from '@/components/invoice-section';
 import { AISuggester } from '@/components/ai-suggester';
 import { InvoicePreviewModal } from '@/components/invoice-preview-modal';
 import type { InvoiceData, InvoiceItem, SuggestedItem } from '@/lib/types';
-import { PlusCircle, Trash2, Eye, Download, Save } from 'lucide-react';
+import { PlusCircle, Trash2, Eye, Download, Save, Image as ImageIcon, XCircle } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { Separator } from './ui/separator';
+import Image from 'next/image';
 
 const invoiceItemSchema = z.object({
   id: z.string(),
@@ -47,6 +48,7 @@ const companyInfoSchema = z.object({
   address: z.string().min(1, "Company address is required"),
   email: z.string().email("Invalid email address"),
   phone: z.string().optional(),
+  logoUrl: z.string().optional(),
 });
 
 const invoiceFormSchema = z.object({
@@ -80,7 +82,7 @@ export default function InvoiceForm({ onInvoiceSaved, setInvoices }: InvoiceForm
     resolver: zodResolver(invoiceFormSchema),
     defaultValues: {
       id: '',
-      company: { name: 'Your Company LLC', address: '123 Business Rd, Suite 456, City, State 78900', email: 'contact@yourcompany.com', phone: '(555) 123-4567' },
+      company: { name: 'Your Company LLC', address: '123 Business Rd, Suite 456, City, State 78900', email: 'contact@yourcompany.com', phone: '(555) 123-4567', logoUrl: '' },
       customer: { name: '', email: '', address: '', phone: '' },
       invoiceNumber: '',
       invoiceDate: undefined,
@@ -144,6 +146,7 @@ export default function InvoiceForm({ onInvoiceSaved, setInvoices }: InvoiceForm
   const watchedItems = form.watch("items");
   const watchedTaxRate = form.watch("taxRate");
   const watchedCompany = form.watch("company");
+  const watchedLogoUrl = form.watch("company.logoUrl");
 
   useEffect(() => {
     try {
@@ -220,6 +223,25 @@ export default function InvoiceForm({ onInvoiceSaved, setInvoices }: InvoiceForm
       }
     )(); 
   };
+  
+  const handleLogoUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (file) {
+      if (file.size > 2 * 1024 * 1024) { // 2MB limit
+        toast({
+          title: "File too large",
+          description: "Please upload an image smaller than 2MB.",
+          variant: "destructive",
+        });
+        return;
+      }
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        form.setValue("company.logoUrl", reader.result as string);
+      };
+      reader.readAsDataURL(file);
+    }
+  };
 
 
   return (
@@ -228,6 +250,50 @@ export default function InvoiceForm({ onInvoiceSaved, setInvoices }: InvoiceForm
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           <InvoiceSection title="Your Company" className="lg:col-span-1">
             <div className="space-y-4">
+              <FormField
+                control={form.control}
+                name="company.logoUrl"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Company Logo</FormLabel>
+                    <FormDescription>Recommended size: 500x500px, max 2MB.</FormDescription>
+                    <FormControl>
+                      <div>
+                        <Input 
+                          type="file" 
+                          id="logo-upload" 
+                          className="hidden" 
+                          accept="image/png, image/jpeg, image/gif"
+                          onChange={handleLogoUpload}
+                        />
+                        <label 
+                          htmlFor="logo-upload" 
+                          className="cursor-pointer w-full inline-flex items-center justify-center rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 border border-input bg-background hover:bg-accent hover:text-accent-foreground h-10 px-4 py-2"
+                        >
+                          <ImageIcon className="mr-2 h-4 w-4" />
+                          <span>{watchedLogoUrl ? "Change logo" : "Upload logo"}</span>
+                        </label>
+                      </div>
+                    </FormControl>
+                    {watchedLogoUrl && (
+                      <div className="mt-4 relative w-32 h-32 border rounded-md p-2">
+                        <Image src={watchedLogoUrl} alt="Company logo preview" layout="fill" objectFit="contain" />
+                        <Button 
+                          type="button"
+                          variant="ghost" 
+                          size="icon" 
+                          className="absolute -top-2 -right-2 h-6 w-6 rounded-full bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                          onClick={() => form.setValue("company.logoUrl", "")}
+                        >
+                          <XCircle className="h-4 w-4" />
+                        </Button>
+                      </div>
+                    )}
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <Separator />
                <FormField
                 control={form.control}
                 name="company.name"
@@ -514,8 +580,8 @@ export default function InvoiceForm({ onInvoiceSaved, setInvoices }: InvoiceForm
             </div>
             <Separator />
             <div className="flex justify-between items-center">
-              <Label className="font-headline text-xl text-primary">Total</Label>
-              <span className="font-body text-xl font-bold text-primary">${total.toFixed(2)}</span>
+              <Label className="font-headline text-2xl text-primary">Total</Label>
+              <span className="font-body text-2xl font-bold text-primary">${total.toFixed(2)}</span>
             </div>
           </div>
         </InvoiceSection>

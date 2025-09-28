@@ -16,6 +16,7 @@ import {
 import { ScrollArea } from '@/components/ui/scroll-area';
 import type { InvoiceData } from '@/lib/types';
 import { Separator } from './ui/separator';
+import Image from 'next/image';
 
 interface InvoicePreviewModalProps {
   isOpen: boolean;
@@ -51,10 +52,17 @@ export function InvoicePreviewModal({ isOpen, onOpenChange, invoiceData }: Invoi
           <div className="p-6 border rounded-lg bg-card text-card-foreground min-w-[700px]">
             {/* Header */}
             <div className="flex justify-between items-start mb-8">
-              <div>
-                <h1 className="text-3xl font-headline font-bold text-primary">{companyInfo.name}</h1>
-                <p>{companyInfo.address}</p>
-                <p>{companyInfo.email}{companyInfo.phone && ` | ${companyInfo.phone}`}</p>
+              <div className="flex items-center gap-4">
+                {companyInfo.logoUrl && (
+                  <div className="relative w-24 h-24">
+                    <Image src={companyInfo.logoUrl} alt={`${companyInfo.name} logo`} layout="fill" objectFit="contain" />
+                  </div>
+                )}
+                <div>
+                  <h1 className="text-3xl font-headline font-bold text-primary">{companyInfo.name}</h1>
+                  <p>{companyInfo.address}</p>
+                  <p>{companyInfo.email}{companyInfo.phone && ` | ${companyInfo.phone}`}</p>
+                </div>
               </div>
               <div className="text-right">
                 <h2 className="text-2xl font-headline font-semibold text-primary">INVOICE</h2>
