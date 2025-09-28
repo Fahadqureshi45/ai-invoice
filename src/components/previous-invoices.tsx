@@ -45,7 +45,23 @@ export function PreviousInvoices({ invoices }: PreviousInvoicesProps) {
             <div className="space-y-4">
               {invoices.map((invoice) => {
                 const currencySymbol = getCurrencySymbol(invoice.currency);
-                const total = invoice.items.reduce((sum, item) => sum + item.quantity * item.rate, 0) * (1 + invoice.taxRate / 100);
+                const subtotal = invoice.items.reduce((sum, item) => sum + item.quantity * item.rate, 0);
+
+                const discountAmount = (() => {
+                  const value = invoice.discountValue || 0;
+                  if (invoice.discountType === 'fixed') {
+                    return value > subtotal ? subtotal : value;
+                  }
+                  if (invoice.discountType === 'percentage') {
+                    return subtotal * (value / 100);
+                  }
+                  return 0;
+                })();
+
+                const taxableAmount = subtotal - discountAmount;
+                const taxAmount = taxableAmount * (invoice.taxRate / 100);
+                const total = taxableAmount + taxAmount + (invoice.shippingCost || 0);
+
                 return (
                   <Card key={invoice.id} className="flex items-center justify-between p-4 shadow-sm">
                     <div className="grid gap-1">
@@ -53,7 +69,7 @@ export function PreviousInvoices({ invoices }: PreviousInvoicesProps) {
                         {invoice.invoiceNumber} - {invoice.customer.name}
                       </p>
                       <p className="text-sm text-muted-foreground font-body">
-                        Due: {invoice.dueDate ? format(invoice.dueDate, 'PPP') : 'N/A'} | Total: {currencySymbol}{total.toFixed(2)}
+                        Due: {invoice.dueDate ? format(new Date(invoice.dueDate), 'PPP') : 'N/A'} | Total: {currencySymbol}{total.toFixed(2)}
                       </p>
                     </div>
                     <Button variant="outline" size="sm" onClick={() => handlePreview(invoice)}>

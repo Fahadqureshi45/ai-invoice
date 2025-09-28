@@ -34,5 +34,6 @@ export interface InvoiceData {
   taxRate: number; // Percentage
   discountType?: 'percentage' | 'fixed';
   discountValue?: number;
+  shippingCost?: number;
   notes?: string;
 }

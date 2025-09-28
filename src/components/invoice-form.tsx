@@ -77,6 +77,7 @@ const invoiceFormSchema = z.object({
   taxRate: z.number().min(0, "Tax rate cannot be negative").max(100, "Tax rate cannot exceed 100"),
   discountType: z.enum(['percentage', 'fixed']).optional(),
   discountValue: z.number().min(0, "Discount cannot be negative").optional(),
+  shippingCost: z.number().min(0, "Shipping cost cannot be negative").optional(),
 });
 
 interface InvoiceFormProps {
@@ -105,6 +106,7 @@ export default function InvoiceForm({ onInvoiceSaved, setInvoices }: InvoiceForm
       taxRate: 0,
       discountType: 'percentage',
       discountValue: 0,
+      shippingCost: 0,
     },
   });
 
@@ -162,6 +164,7 @@ export default function InvoiceForm({ onInvoiceSaved, setInvoices }: InvoiceForm
   const watchedTaxRate = form.watch("taxRate");
   const watchedDiscountType = form.watch("discountType");
   const watchedDiscountValue = form.watch("discountValue");
+  const watchedShippingCost = form.watch("shippingCost");
   const watchedCompany = form.watch("company");
   const watchedLogoUrl = form.watch("company.logoUrl");
   const watchedCurrency = form.watch("currency");
@@ -191,7 +194,7 @@ export default function InvoiceForm({ onInvoiceSaved, setInvoices }: InvoiceForm
 
   const taxableAmount = subtotal - discountAmount;
   const taxAmount = taxableAmount * (watchedTaxRate / 100);
-  const total = taxableAmount + taxAmount;
+  const total = taxableAmount + taxAmount + (watchedShippingCost || 0);
 
   const onSubmit = (data: InvoiceData) => {
     console.log("Invoice Data:", data);
@@ -693,6 +696,24 @@ export default function InvoiceForm({ onInvoiceSaved, setInvoices }: InvoiceForm
               <Label className="font-headline text-lg">Tax Amount</Label>
               <span className="font-body text-lg">{currencySymbol}{taxAmount.toFixed(2)}</span>
             </div>
+            <FormField
+              control={form.control}
+              name="shippingCost"
+              render={({ field }) => (
+                <FormItem className="flex justify-between items-center">
+                  <FormLabel className="font-headline text-lg">Shipping</FormLabel>
+                   <div className="flex items-center w-1/3">
+                    <FormControl>
+                      <div className="relative">
+                        <span className="absolute inset-y-0 left-0 flex items-center pl-3 text-muted-foreground">{currencySymbol}</span>
+                        <Input type="number" {...field} onChange={e => field.onChange(parseFloat(e.target.value) || 0)} className="font-body text-right pl-7" />
+                      </div>
+                    </FormControl>
+                     <FormMessage className="ml-2" />
+                  </div>
+                </FormItem>
+              )}
+            />
             <Separator />
             <div className="flex justify-between items-center">
               <Label className="font-headline text-2xl text-primary">Total</Label>

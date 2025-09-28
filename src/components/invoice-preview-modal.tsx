@@ -44,7 +44,7 @@ export function InvoicePreviewModal({ isOpen, onOpenChange, invoiceData }: Invoi
 
   const taxableAmount = subtotal - discountAmount;
   const taxAmount = taxableAmount * (invoiceData.taxRate / 100);
-  const total = taxableAmount + taxAmount;
+  const total = taxableAmount + taxAmount + (invoiceData.shippingCost || 0);
 
   const { company: companyInfo } = invoiceData;
 
@@ -143,6 +143,12 @@ export function InvoicePreviewModal({ isOpen, onOpenChange, invoiceData }: Invoi
                   <span>Tax ({invoiceData.taxRate}%):</span>
                   <span>{currencySymbol}{taxAmount.toFixed(2)}</span>
                 </div>
+                 {invoiceData.shippingCost && invoiceData.shippingCost > 0 && (
+                  <div className="flex justify-between mb-1">
+                    <span>Shipping:</span>
+                    <span>{currencySymbol}{invoiceData.shippingCost.toFixed(2)}</span>
+                  </div>
+                )}
                 <div className="flex justify-between font-bold text-lg text-primary border-t pt-1 mt-1">
                   <span>Total:</span>
                   <span>{currencySymbol}{total.toFixed(2)}</span>
