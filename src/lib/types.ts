@@ -13,8 +13,16 @@ export interface CustomerInfo {
   phone?: string;
 }
 
+export interface CompanyInfo {
+  name: string;
+  address: string;
+  email: string;
+  phone?: string;
+}
+
 export interface InvoiceData {
   id: string;
+  company: CompanyInfo;
   customer: CustomerInfo;
   invoiceNumber: string;
   invoiceDate: Date;

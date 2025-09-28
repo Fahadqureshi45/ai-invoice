@@ -30,22 +30,21 @@ export function InvoicePreviewModal({ isOpen, onOpenChange, invoiceData }: Invoi
   const taxAmount = subtotal * (invoiceData.taxRate / 100);
   const total = subtotal + taxAmount;
 
-  // Placeholder for company info - ideally this would come from settings or user profile
-  const companyInfo = {
-    name: "Your Company LLC",
-    address: "123 Business Rd, Suite 456, City, State 78900",
-    email: "contact@yourcompany.com",
-    phone: "(555) 123-4567"
-  };
+  const { company: companyInfo } = invoiceData;
 
   const titleId = "invoice-preview-title";
+  const descriptionId = "invoice-preview-description";
 
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-4xl font-body" aria-labelledby={titleId}>
+      <DialogContent 
+        className="max-w-4xl font-body"
+        aria-labelledby={titleId}
+        aria-describedby={descriptionId}
+      >
         <DialogHeader>
           <DialogTitle id={titleId} className="font-headline text-2xl text-primary">Invoice Preview</DialogTitle>
-          <DialogDescription id="invoice-preview-description" className="font-body">Review the invoice details below.</DialogDescription>
+          <DialogDescription id={descriptionId} className="font-body">Review the invoice details below.</DialogDescription>
         </DialogHeader>
         
         <ScrollArea className="max-h-[70vh] p-1">
@@ -55,7 +54,7 @@ export function InvoicePreviewModal({ isOpen, onOpenChange, invoiceData }: Invoi
               <div>
                 <h1 className="text-3xl font-headline font-bold text-primary">{companyInfo.name}</h1>
                 <p>{companyInfo.address}</p>
-                <p>{companyInfo.email} | {companyInfo.phone}</p>
+                <p>{companyInfo.email}{companyInfo.phone && ` | ${companyInfo.phone}`}</p>
               </div>
               <div className="text-right">
                 <h2 className="text-2xl font-headline font-semibold text-primary">INVOICE</h2>

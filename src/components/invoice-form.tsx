@@ -42,8 +42,16 @@ const invoiceItemSchema = z.object({
   rate: z.number().min(0, "Rate cannot be negative"),
 });
 
+const companyInfoSchema = z.object({
+  name: z.string().min(1, "Company name is required"),
+  address: z.string().min(1, "Company address is required"),
+  email: z.string().email("Invalid email address"),
+  phone: z.string().optional(),
+});
+
 const invoiceFormSchema = z.object({
   id: z.string(),
+  company: companyInfoSchema,
   customer: z.object({
     name: z.string().min(1, "Customer name is required"),
     email: z.string().email("Invalid email address"),
@@ -72,6 +80,7 @@ export default function InvoiceForm({ onInvoiceSaved, setInvoices }: InvoiceForm
     resolver: zodResolver(invoiceFormSchema),
     defaultValues: {
       id: '',
+      company: { name: 'Your Company LLC', address: '123 Business Rd, Suite 456, City, State 78900', email: 'contact@yourcompany.com', phone: '(555) 123-4567' },
       customer: { name: '', email: '', address: '', phone: '' },
       invoiceNumber: '',
       invoiceDate: undefined,
@@ -99,34 +108,50 @@ export default function InvoiceForm({ onInvoiceSaved, setInvoices }: InvoiceForm
         });
         setInvoices(savedInvoices);
       }
+      
+      const savedCompanyInfoRaw = localStorage.getItem('companyInfo');
+      const savedCompanyInfo = savedCompanyInfoRaw ? JSON.parse(savedCompanyInfoRaw) : {};
+
+      const initialId = crypto.randomUUID();
+      const initialInvoiceNumber = `INV-${new Date().getFullYear()}-${String(Math.floor(Math.random() * 10000)).padStart(4, '0')}`;
+      const initialInvoiceDate = new Date();
+      const initialDueDate = new Date();
+      initialDueDate.setDate(initialInvoiceDate.getDate() + 30);
+      const initialFirstItemId = crypto.randomUUID();
+
+      form.reset({
+        ...form.getValues(),
+        id: initialId,
+        company: {
+          ...form.getValues().company,
+          ...savedCompanyInfo,
+        },
+        invoiceNumber: initialInvoiceNumber,
+        invoiceDate: initialInvoiceDate,
+        dueDate: initialDueDate,
+        items: [{ id: initialFirstItemId, description: '', quantity: 1, rate: 0 }],
+      });
     } catch (error) {
-      console.error("Failed to load invoices from local storage:", error);
+      console.error("Failed to load data from local storage:", error);
        toast({
         title: "Error",
-        description: "Could not load saved invoices.",
+        description: "Could not load saved data.",
         variant: "destructive",
       });
     }
-
-    const initialId = crypto.randomUUID();
-    const initialInvoiceNumber = `INV-${new Date().getFullYear()}-${String(Math.floor(Math.random() * 10000)).padStart(4, '0')}`;
-    const initialInvoiceDate = new Date();
-    const initialDueDate = new Date();
-    initialDueDate.setDate(initialInvoiceDate.getDate() + 30);
-    const initialFirstItemId = crypto.randomUUID();
-
-    form.reset({
-      ...form.getValues(),
-      id: initialId,
-      invoiceNumber: initialInvoiceNumber,
-      invoiceDate: initialInvoiceDate,
-      dueDate: initialDueDate,
-      items: [{ id: initialFirstItemId, description: '', quantity: 1, rate: 0 }],
-    });
   }, [form, setInvoices, toast]); 
 
   const watchedItems = form.watch("items");
   const watchedTaxRate = form.watch("taxRate");
+  const watchedCompany = form.watch("company");
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('companyInfo', JSON.stringify(watchedCompany));
+    } catch (error) {
+       console.error("Failed to save company info to local storage:", error);
+    }
+  }, [watchedCompany]);
 
   const subtotal = watchedItems.reduce((sum, item) => sum + (item.quantity * item.rate), 0);
   const taxAmount = subtotal * (watchedTaxRate / 100);
@@ -137,7 +162,16 @@ export default function InvoiceForm({ onInvoiceSaved, setInvoices }: InvoiceForm
     try {
       const savedInvoicesRaw = localStorage.getItem('invoices');
       const savedInvoices = savedInvoicesRaw ? JSON.parse(savedInvoicesRaw) : [];
-      const updatedInvoices = [...savedInvoices, data];
+      
+      const existingInvoiceIndex = savedInvoices.findIndex((inv: InvoiceData) => inv.id === data.id);
+      let updatedInvoices;
+      if (existingInvoiceIndex > -1) {
+        updatedInvoices = [...savedInvoices];
+        updatedInvoices[existingInvoiceIndex] = data;
+      } else {
+        updatedInvoices = [...savedInvoices, data];
+      }
+
       localStorage.setItem('invoices', JSON.stringify(updatedInvoices));
       onInvoiceSaved(data);
       toast({
@@ -153,8 +187,6 @@ export default function InvoiceForm({ onInvoiceSaved, setInvoices }: InvoiceForm
       });
     }
 
-    // This is where you would typically generate the PDF.
-    // For now, we just open the preview.
     setCurrentInvoiceDataForPreview(data);
     setIsPreviewOpen(true);
   };
@@ -193,7 +225,64 @@ export default function InvoiceForm({ onInvoiceSaved, setInvoices }: InvoiceForm
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+          <InvoiceSection title="Your Company" className="lg:col-span-1">
+            <div className="space-y-4">
+               <FormField
+                control={form.control}
+                name="company.name"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Company Name</FormLabel>
+                    <FormControl>
+                      <Input placeholder="Your Company LLC" {...field} className="font-body"/>
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="company.email"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Email</FormLabel>
+                    <FormControl>
+                      <Input type="email" placeholder="contact@yourcompany.com" {...field} className="font-body"/>
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="company.address"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Address</FormLabel>
+                    <FormControl>
+                      <Textarea placeholder="123 Business Rd, City" {...field} className="font-body"/>
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="company.phone"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Phone (Optional)</FormLabel>
+                    <FormControl>
+                      <Input placeholder="(555) 123-4567" {...field} className="font-body"/>
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
+          </InvoiceSection>
+          
           <InvoiceSection title="Customer Information" className="lg:col-span-1">
             <div className="space-y-4">
               <FormField
