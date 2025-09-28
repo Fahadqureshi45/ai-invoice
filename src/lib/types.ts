@@ -32,6 +32,7 @@ export interface InvoiceData {
   paymentTerms?: string;
   items: InvoiceItem[];
   taxRate: number; // Percentage
-  discountRate?: number; // Percentage
+  discountType?: 'percentage' | 'fixed';
+  discountValue?: number;
   notes?: string;
 }

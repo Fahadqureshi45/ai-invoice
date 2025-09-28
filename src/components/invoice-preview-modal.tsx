@@ -30,7 +30,18 @@ export function InvoicePreviewModal({ isOpen, onOpenChange, invoiceData }: Invoi
 
   const currencySymbol = getCurrencySymbol(invoiceData.currency);
   const subtotal = invoiceData.items.reduce((sum, item) => sum + item.quantity * item.rate, 0);
-  const discountAmount = subtotal * ((invoiceData.discountRate || 0) / 100);
+  
+  const discountAmount = React.useMemo(() => {
+    const value = invoiceData.discountValue || 0;
+    if (invoiceData.discountType === 'fixed') {
+      return value > subtotal ? subtotal : value;
+    }
+    if (invoiceData.discountType === 'percentage') {
+      return subtotal * (value / 100);
+    }
+    return 0;
+  }, [subtotal, invoiceData.discountType, invoiceData.discountValue]);
+
   const taxableAmount = subtotal - discountAmount;
   const taxAmount = taxableAmount * (invoiceData.taxRate / 100);
   const total = taxableAmount + taxAmount;
@@ -118,9 +129,13 @@ export function InvoicePreviewModal({ isOpen, onOpenChange, invoiceData }: Invoi
                   <span>Subtotal:</span>
                   <span>{currencySymbol}{subtotal.toFixed(2)}</span>
                 </div>
-                {invoiceData.discountRate && invoiceData.discountRate > 0 && (
+                {invoiceData.discountValue && invoiceData.discountValue > 0 && (
                   <div className="flex justify-between mb-1 text-destructive">
-                    <span>Discount ({invoiceData.discountRate}%):</span>
+                    <span>
+                      Discount 
+                      {invoiceData.discountType === 'percentage' && ` (${invoiceData.discountValue}%)`}
+                      :
+                    </span>
                     <span>-{currencySymbol}{discountAmount.toFixed(2)}</span>
                   </div>
                 )}
