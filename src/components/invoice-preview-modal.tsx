@@ -38,11 +38,13 @@ export function InvoicePreviewModal({ isOpen, onOpenChange, invoiceData }: Invoi
     phone: "(555) 123-4567"
   };
 
+  const titleId = "invoice-preview-title";
+
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-4xl font-body" aria-describedby="invoice-preview-description">
+      <DialogContent className="max-w-4xl font-body" aria-labelledby={titleId}>
         <DialogHeader>
-          <DialogTitle id="invoice-preview-title" className="font-headline text-2xl text-primary">Invoice Preview</DialogTitle>
+          <DialogTitle id={titleId} className="font-headline text-2xl text-primary">Invoice Preview</DialogTitle>
           <DialogDescription id="invoice-preview-description" className="font-body">Review the invoice details below.</DialogDescription>
         </DialogHeader>
         
