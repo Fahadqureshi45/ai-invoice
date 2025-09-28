@@ -80,7 +80,7 @@ export function InvoicePreviewModal({ isOpen, onOpenChange, invoiceData }: Invoi
           width = height * ratio;
         }
         
-        pdf.addImage(imgData, 'PNG', 0, 0, width, height);
+        pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, 0);
         pdf.save(`invoice-${invoiceData.invoiceNumber}.pdf`);
       });
     }
@@ -102,8 +102,8 @@ export function InvoicePreviewModal({ isOpen, onOpenChange, invoiceData }: Invoi
         <ScrollArea className="max-h-[70vh] p-1">
           <div className="p-6 border rounded-lg bg-card text-card-foreground min-w-[700px]" id="invoice-preview-content">
             {/* Header */}
-            <div className="flex justify-between items-start mb-8">
-              <div className="flex items-center gap-4">
+            <div className="flex justify-between items-start mb-8 pb-4 border-b">
+               <div className="flex items-center gap-4">
                 {companyInfo.logoUrl && (
                   <div className="relative w-24 h-24">
                     <Image src={companyInfo.logoUrl} alt={`${companyInfo.name} logo`} layout="fill" objectFit="contain" />
@@ -111,28 +111,36 @@ export function InvoicePreviewModal({ isOpen, onOpenChange, invoiceData }: Invoi
                 )}
                 <div>
                   <h1 className="text-3xl font-headline font-bold text-primary">{companyInfo.name}</h1>
-                  <p>{companyInfo.address}</p>
-                  <p>{companyInfo.email}{companyInfo.phone && ` | ${companyInfo.phone}`}</p>
                 </div>
               </div>
-              <div className="text-right">
-                <h2 className="text-2xl font-headline font-semibold text-primary">INVOICE</h2>
-                <p><strong>Invoice #:</strong> {invoiceData.invoiceNumber}</p>
-                <p><strong>Date:</strong> {format(invoiceData.invoiceDate, 'PPP')}</p>
-                <p><strong>Due Date:</strong> {format(invoiceData.dueDate, 'PPP')}</p>
+               <div className="text-right">
+                <h2 className="text-4xl font-headline font-semibold uppercase text-muted-foreground">Invoice</h2>
               </div>
             </div>
-
-            {/* Bill To */}
-            <div className="mb-8">
-              <h3 className="font-headline text-lg font-semibold mb-1 text-primary">BILL TO:</h3>
-              <p>{invoiceData.customer.name}</p>
-              <p>{invoiceData.customer.address}</p>
-              <p>{invoiceData.customer.email}</p>
-              {invoiceData.customer.phone && <p>{invoiceData.customer.phone}</p>}
+            
+            {/* From, To, Details */}
+            <div className="grid grid-cols-3 gap-8 mb-8 text-sm">
+                <div>
+                  <h3 className="font-headline font-semibold mb-2 text-primary">Your Company</h3>
+                  <p className="font-bold">{companyInfo.name}</p>
+                  <p>{companyInfo.address}</p>
+                  <p>{companyInfo.email}</p>
+                  {companyInfo.phone && <p>{companyInfo.phone}</p>}
+                </div>
+                <div>
+                  <h3 className="font-headline font-semibold mb-2 text-primary">Customer Information</h3>
+                  <p className="font-bold">{invoiceData.customer.name}</p>
+                  <p>{invoiceData.customer.address}</p>
+                  <p>{invoiceData.customer.email}</p>
+                  {invoiceData.customer.phone && <p>{invoiceData.customer.phone}</p>}
+                </div>
+                <div className="text-right">
+                  <h3 className="font-headline font-semibold mb-2 text-primary">Invoice Details</h3>
+                  <p><strong>Invoice #:</strong> {invoiceData.invoiceNumber}</p>
+                  <p><strong>Date:</strong> {format(invoiceData.invoiceDate, 'PPP')}</p>
+                  <p><strong>Due Date:</strong> {format(invoiceData.dueDate, 'PPP')}</p>
+                </div>
             </div>
-
-            <Separator className="my-4" />
 
             {/* Items Table */}
             <table className="w-full mb-8">
