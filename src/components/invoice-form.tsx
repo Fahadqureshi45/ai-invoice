@@ -37,7 +37,7 @@ import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { DatePicker } from '@/components/date-picker';
 import { InvoiceSection } from '@/components/invoice-section';
 import { InvoicePreviewModal } from '@/components/invoice-preview-modal';
-import type { InvoiceData, SuggestedItem } from '@/lib/types';
+import type { InvoiceData } from '@/lib/types';
 import { currencies, getCurrencySymbol } from '@/lib/currencies';
 import { PlusCircle, Trash2, Eye, Save, XCircle, UploadCloud } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
@@ -124,7 +124,7 @@ export default function InvoiceForm({ onInvoiceSaved, setInvoices }: InvoiceForm
     },
   });
 
-  const { fields, append, remove, update } = useFieldArray({
+  const { fields, append, remove } = useFieldArray({
     control: form.control,
     name: "items",
   });
@@ -225,7 +225,6 @@ export default function InvoiceForm({ onInvoiceSaved, setInvoices }: InvoiceForm
   const total = taxableAmount + taxAmount + (watchedShippingCost || 0);
 
   const onSubmit = (data: InvoiceData) => {
-    console.log("Invoice Data:", data);
     try {
       const savedInvoicesRaw = localStorage.getItem('invoices');
       const savedInvoices = savedInvoicesRaw ? JSON.parse(savedInvoicesRaw) : [];
@@ -309,7 +308,9 @@ export default function InvoiceForm({ onInvoiceSaved, setInvoices }: InvoiceForm
 
   const handleLogoUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
-    handleFile(file!);
+    if (file) {
+        handleFile(file);
+    }
   };
   
   const handleDrag = (e: React.DragEvent) => {
@@ -791,53 +792,57 @@ export default function InvoiceForm({ onInvoiceSaved, setInvoices }: InvoiceForm
               <Label className="font-headline text-lg">Subtotal</Label>
               <span className="font-body text-lg">{currencySymbol}{subtotal.toFixed(2)}</span>
             </div>
+            
             <div className="flex justify-between items-center">
-              <Label htmlFor="discount" className="font-headline text-lg">Discount</Label>
-              <div className="flex items-center w-1/2">
-                <FormField
-                  control={form.control}
-                  name="discountValue"
-                  render={({ field }) => (
-                    <FormItem className="flex-grow">
-                      <FormControl>
-                        <Input
-                          id="discount"
-                          type="number"
-                          {...field}
-                          onChange={e => field.onChange(parseFloat(e.target.value) || 0)}
-                          className="font-body text-right rounded-r-none"
-                        />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                <FormField
-                  control={form.control}
-                  name="discountType"
-                  render={({ field }) => (
-                    <FormItem>
-                      <Select onValueChange={field.onChange} defaultValue={field.value}>
+                <Label htmlFor="discount" className="font-headline text-lg">Discount</Label>
+                <div className="flex items-center w-1/2 max-w-[220px]">
+                    <FormField
+                    control={form.control}
+                    name="discountValue"
+                    render={({ field }) => (
+                        <FormItem className="flex-grow">
                         <FormControl>
-                          <SelectTrigger className="w-20 rounded-l-none">
-                            <SelectValue placeholder="Type" />
-                          </SelectTrigger>
+                            <Input
+                            id="discount"
+                            type="number"
+                            {...field}
+                            onChange={e => field.onChange(parseFloat(e.target.value) || 0)}
+                            className="font-body text-right rounded-r-none"
+                            />
                         </FormControl>
-                        <SelectContent>
-                          <SelectItem value="percentage">%</SelectItem>
-                          <SelectItem value="fixed">{currencySymbol}</SelectItem>
-                        </SelectContent>
-                      </Select>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-              </div>
+                        <FormMessage />
+                        </FormItem>
+                    )}
+                    />
+                    <FormField
+                    control={form.control}
+                    name="discountType"
+                    render={({ field }) => (
+                        <FormItem>
+                        <Select onValueChange={field.onChange} defaultValue={field.value}>
+                            <FormControl>
+                            <SelectTrigger className="w-[70px] rounded-l-none">
+                                <SelectValue placeholder="Type" />
+                            </SelectTrigger>
+                            </FormControl>
+                            <SelectContent>
+                            <SelectItem value="percentage">%</SelectItem>
+                            <SelectItem value="fixed">{currencySymbol}</SelectItem>
+                            </SelectContent>
+                        </Select>
+                        <FormMessage />
+                        </FormItem>
+                    )}
+                    />
+                </div>
             </div>
-            <div className="flex justify-between items-center">
-              <Label className="font-headline text-lg">Discount Amount</Label>
-              <span className="font-body text-lg text-destructive">-{currencySymbol}{discountAmount.toFixed(2)}</span>
-            </div>
+             
+            {(watchedDiscountValue || 0) > 0 && (
+                <div className="flex justify-between items-center">
+                    <Label className="font-headline text-lg">Discount Amount</Label>
+                    <span className="font-body text-lg text-destructive">-{currencySymbol}{discountAmount.toFixed(2)}</span>
+                </div>
+            )}
             <Separator />
             <FormField
               control={form.control}
@@ -845,7 +850,7 @@ export default function InvoiceForm({ onInvoiceSaved, setInvoices }: InvoiceForm
               render={({ field }) => (
                 <FormItem className="flex justify-between items-center">
                   <FormLabel className="font-headline text-lg">Tax Rate (%)</FormLabel>
-                  <div className="flex items-center w-1/3">
+                  <div className="flex items-center w-1/3 max-w-[150px]">
                     <FormControl>
                       <Input type="number" {...field} onChange={e => field.onChange(parseFloat(e.target.value) || 0)} className="font-body text-right" />
                     </FormControl>
@@ -864,7 +869,7 @@ export default function InvoiceForm({ onInvoiceSaved, setInvoices }: InvoiceForm
               render={({ field }) => (
                 <FormItem className="flex justify-between items-center">
                   <FormLabel className="font-headline text-lg">Shipping</FormLabel>
-                   <div className="flex items-center w-1/3">
+                   <div className="flex items-center w-1/3 max-w-[150px]">
                     <FormControl>
                       <div className="relative">
                         <span className="absolute inset-y-0 left-0 flex items-center pl-3 text-muted-foreground">{currencySymbol}</span>
@@ -901,9 +906,5 @@ export default function InvoiceForm({ onInvoiceSaved, setInvoices }: InvoiceForm
     </Form>
   );
 }
-
-    
-
-    
 
     

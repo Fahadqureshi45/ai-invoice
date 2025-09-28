@@ -164,13 +164,13 @@ export function InvoicePreviewModal({ isOpen, onOpenChange, invoiceData }: Invoi
 
             {/* Summary */}
             <div className="flex justify-end mb-8">
-              <div className="w-1/3">
-                <div className="flex justify-between mb-1">
+              <div className="w-1/2 space-y-2">
+                <div className="flex justify-between">
                   <span>Subtotal:</span>
                   <span>{currencySymbol}{subtotal.toFixed(2)}</span>
                 </div>
-                {invoiceData.discountValue && invoiceData.discountValue > 0 && (
-                  <div className="flex justify-between mb-1 text-destructive">
+                {(invoiceData.discountValue || 0) > 0 && (
+                  <div className="flex justify-between text-destructive">
                     <span>
                       Discount 
                       {invoiceData.discountType === 'percentage' && ` (${invoiceData.discountValue}%)`}
@@ -179,17 +179,18 @@ export function InvoicePreviewModal({ isOpen, onOpenChange, invoiceData }: Invoi
                     <span>-{currencySymbol}{discountAmount.toFixed(2)}</span>
                   </div>
                 )}
-                <div className="flex justify-between mb-1">
+                <div className="flex justify-between">
                   <span>Tax ({invoiceData.taxRate}%):</span>
                   <span>{currencySymbol}{taxAmount.toFixed(2)}</span>
                 </div>
-                 {invoiceData.shippingCost && invoiceData.shippingCost > 0 && (
-                  <div className="flex justify-between mb-1">
+                 {(invoiceData.shippingCost || 0) > 0 && (
+                  <div className="flex justify-between">
                     <span>Shipping:</span>
                     <span>{currencySymbol}{invoiceData.shippingCost.toFixed(2)}</span>
                   </div>
                 )}
-                <div className="flex justify-between font-bold text-lg text-primary border-t pt-1 mt-1">
+                <Separator />
+                <div className="flex justify-between font-bold text-lg text-primary pt-1">
                   <span>Total:</span>
                   <span>{currencySymbol}{total.toFixed(2)}</span>
                 </div>
@@ -248,3 +249,5 @@ export function InvoicePreviewModal({ isOpen, onOpenChange, invoiceData }: Invoi
     </Dialog>
   );
 }
+
+    
