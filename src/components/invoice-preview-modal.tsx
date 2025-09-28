@@ -15,6 +15,7 @@ import {
 } from '@/components/ui/dialog';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import type { InvoiceData } from '@/lib/types';
+import { getCurrencySymbol } from '@/lib/currencies';
 import { Separator } from './ui/separator';
 import Image from 'next/image';
 
@@ -27,6 +28,7 @@ interface InvoicePreviewModalProps {
 export function InvoicePreviewModal({ isOpen, onOpenChange, invoiceData }: InvoicePreviewModalProps) {
   if (!invoiceData) return null;
 
+  const currencySymbol = getCurrencySymbol(invoiceData.currency);
   const subtotal = invoiceData.items.reduce((sum, item) => sum + item.quantity * item.rate, 0);
   const taxAmount = subtotal * (invoiceData.taxRate / 100);
   const total = subtotal + taxAmount;
@@ -49,7 +51,7 @@ export function InvoicePreviewModal({ isOpen, onOpenChange, invoiceData }: Invoi
         </DialogHeader>
         
         <ScrollArea className="max-h-[70vh] p-1">
-          <div className="p-6 border rounded-lg bg-card text-card-foreground min-w-[700px]">
+          <div className="p-6 border rounded-lg bg-card text-card-foreground min-w-[700px]" id="invoice-preview-content">
             {/* Header */}
             <div className="flex justify-between items-start mb-8">
               <div className="flex items-center gap-4">
@@ -98,8 +100,8 @@ export function InvoicePreviewModal({ isOpen, onOpenChange, invoiceData }: Invoi
                   <tr key={item.id} className="border-b">
                     <td className="p-2">{item.description}</td>
                     <td className="text-right p-2">{item.quantity}</td>
-                    <td className="text-right p-2">${item.rate.toFixed(2)}</td>
-                    <td className="text-right p-2">${(item.quantity * item.rate).toFixed(2)}</td>
+                    <td className="text-right p-2">{currencySymbol}{item.rate.toFixed(2)}</td>
+                    <td className="text-right p-2">{currencySymbol}{(item.quantity * item.rate).toFixed(2)}</td>
                   </tr>
                 ))}
               </tbody>
@@ -112,15 +114,15 @@ export function InvoicePreviewModal({ isOpen, onOpenChange, invoiceData }: Invoi
               <div className="w-1/3">
                 <div className="flex justify-between mb-1">
                   <span>Subtotal:</span>
-                  <span>${subtotal.toFixed(2)}</span>
+                  <span>{currencySymbol}{subtotal.toFixed(2)}</span>
                 </div>
                 <div className="flex justify-between mb-1">
                   <span>Tax ({invoiceData.taxRate}%):</span>
-                  <span>${taxAmount.toFixed(2)}</span>
+                  <span>{currencySymbol}{taxAmount.toFixed(2)}</span>
                 </div>
                 <div className="flex justify-between font-bold text-lg text-primary border-t pt-1 mt-1">
                   <span>Total:</span>
-                  <span>${total.toFixed(2)}</span>
+                  <span>{currencySymbol}{total.toFixed(2)}</span>
                 </div>
               </div>
             </div>
@@ -153,14 +155,13 @@ export function InvoicePreviewModal({ isOpen, onOpenChange, invoiceData }: Invoi
               Close
             </Button>
           </DialogClose>
-          {/* Placeholder for actual PDF download logic */}
           <Button 
             type="button" 
             className="font-body bg-primary hover:bg-primary/90" 
             onClick={() => alert("PDF Download functionality to be implemented.")}
             aria-label="Download Invoice as PDF (placeholder)"
           >
-            Download PDF (placeholder)
+            Download PDF
           </Button>
         </DialogFooter>
       </DialogContent>

@@ -26,10 +26,18 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { DatePicker } from '@/components/date-picker';
 import { InvoiceSection } from '@/components/invoice-section';
 import { InvoicePreviewModal } from '@/components/invoice-preview-modal';
-import type { InvoiceData, InvoiceItem } from '@/lib/types';
+import type { InvoiceData } from '@/lib/types';
+import { currencies, getCurrencySymbol } from '@/lib/currencies';
 import { PlusCircle, Trash2, Eye, Save, Image as ImageIcon, XCircle } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { Separator } from './ui/separator';
@@ -62,6 +70,7 @@ const invoiceFormSchema = z.object({
   invoiceNumber: z.string().min(1, "Invoice number is required"),
   invoiceDate: z.date({ required_error: "Invoice date is required" }),
   dueDate: z.date({ required_error: "Due date is required" }),
+  currency: z.string().min(1, "Currency is required"),
   paymentTerms: z.string().optional(),
   notes: z.string().optional(),
   items: z.array(invoiceItemSchema).min(1, "At least one item is required"),
@@ -87,6 +96,7 @@ export default function InvoiceForm({ onInvoiceSaved, setInvoices }: InvoiceForm
       invoiceNumber: '',
       invoiceDate: undefined,
       dueDate: undefined,
+      currency: 'USD',
       paymentTerms: 'Net 30 Days',
       notes: 'Thank you for your business!',
       items: [{ id: '', description: '', quantity: 1, rate: 0 }],
@@ -104,7 +114,7 @@ export default function InvoiceForm({ onInvoiceSaved, setInvoices }: InvoiceForm
       const savedInvoicesRaw = localStorage.getItem('invoices');
       if (savedInvoicesRaw) {
         const savedInvoices = JSON.parse(savedInvoicesRaw, (key, value) => {
-          if (key === 'invoiceDate' || key === 'dueDate') {
+          if ((key === 'invoiceDate' || key === 'dueDate') && value) {
             return new Date(value);
           }
           return value;
@@ -142,12 +152,15 @@ export default function InvoiceForm({ onInvoiceSaved, setInvoices }: InvoiceForm
         variant: "destructive",
       });
     }
-  }, [form, setInvoices, toast]); 
+  }, []); 
 
   const watchedItems = form.watch("items");
   const watchedTaxRate = form.watch("taxRate");
   const watchedCompany = form.watch("company");
   const watchedLogoUrl = form.watch("company.logoUrl");
+  const watchedCurrency = form.watch("currency");
+  
+  const currencySymbol = getCurrencySymbol(watchedCurrency);
 
   useEffect(() => {
     try {
@@ -443,6 +456,30 @@ export default function InvoiceForm({ onInvoiceSaved, setInvoices }: InvoiceForm
                   </FormItem>
                 )}
               />
+              <FormField
+                control={form.control}
+                name="currency"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Currency</FormLabel>
+                    <Select onValueChange={field.onChange} defaultValue={field.value}>
+                      <FormControl>
+                        <SelectTrigger>
+                          <SelectValue placeholder="Select a currency" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        {currencies.map(currency => (
+                          <SelectItem key={currency.value} value={currency.value}>
+                            {currency.label}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
             </div>
           </InvoiceSection>
         </div>
@@ -461,8 +498,8 @@ export default function InvoiceForm({ onInvoiceSaved, setInvoices }: InvoiceForm
                 <TableHead className="w-[50%] font-headline">Description</TableHead>
                 <TableHead className="font-headline">Quantity</TableHead>
                 <TableHead className="font-headline">Rate</TableHead>
-                <TableHead className="font-headline">Total</TableHead>
-                <TableHead className="font-headline">Actions</TableHead>
+                <TableHead className="font-headline text-right">Total</TableHead>
+                <TableHead className="font-headline text-center">Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -502,8 +539,11 @@ export default function InvoiceForm({ onInvoiceSaved, setInvoices }: InvoiceForm
                       name={`items.${index}.rate`}
                       render={({ field }) => (
                         <FormItem>
-                          <FormControl>
-                            <Input type="number" {...field} onChange={e => field.onChange(parseFloat(e.target.value) || 0)} className="font-body text-right" />
+                           <FormControl>
+                            <div className="relative">
+                              <span className="absolute inset-y-0 left-0 flex items-center pl-3 text-muted-foreground">{currencySymbol}</span>
+                              <Input type="number" {...field} onChange={e => field.onChange(parseFloat(e.target.value) || 0)} className="font-body text-right pl-7" />
+                            </div>
                           </FormControl>
                           <FormMessage />
                         </FormItem>
@@ -511,9 +551,9 @@ export default function InvoiceForm({ onInvoiceSaved, setInvoices }: InvoiceForm
                     />
                   </TableCell>
                   <TableCell className="text-right font-body">
-                    ${( (watchedItems[index]?.quantity || 0) * (watchedItems[index]?.rate || 0) ).toFixed(2)}
+                    {currencySymbol}{( (watchedItems[index]?.quantity || 0) * (watchedItems[index]?.rate || 0) ).toFixed(2)}
                   </TableCell>
-                  <TableCell>
+                  <TableCell className="text-center">
                     <Button type="button" variant="ghost" size="icon" onClick={() => remove(index)} aria-label="Remove item">
                       <Trash2 className="h-4 w-4 text-destructive" />
                     </Button>
@@ -565,7 +605,7 @@ export default function InvoiceForm({ onInvoiceSaved, setInvoices }: InvoiceForm
           <div className="space-y-4 md:w-1/2 ml-auto">
              <div className="flex justify-between items-center">
               <Label className="font-headline text-lg">Subtotal</Label>
-              <span className="font-body text-lg">${subtotal.toFixed(2)}</span>
+              <span className="font-body text-lg">{currencySymbol}{subtotal.toFixed(2)}</span>
             </div>
             <FormField
               control={form.control}
@@ -584,12 +624,12 @@ export default function InvoiceForm({ onInvoiceSaved, setInvoices }: InvoiceForm
             />
             <div className="flex justify-between items-center">
               <Label className="font-headline text-lg">Tax Amount</Label>
-              <span className="font-body text-lg">${taxAmount.toFixed(2)}</span>
+              <span className="font-body text-lg">{currencySymbol}{taxAmount.toFixed(2)}</span>
             </div>
             <Separator />
             <div className="flex justify-between items-center">
               <Label className="font-headline text-2xl text-primary">Total</Label>
-              <span className="font-body text-2xl font-bold text-primary">${total.toFixed(2)}</span>
+              <span className="font-body text-2xl font-bold text-primary">{currencySymbol}{total.toFixed(2)}</span>
             </div>
           </div>
         </InvoiceSection>

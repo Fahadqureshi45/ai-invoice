@@ -28,6 +28,7 @@ export interface InvoiceData {
   invoiceNumber: string;
   invoiceDate: Date;
   dueDate: Date;
+  currency: string;
   paymentTerms?: string;
   items: InvoiceItem[];
   taxRate: number; // Percentage
