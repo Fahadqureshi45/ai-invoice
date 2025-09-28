@@ -126,12 +126,20 @@ export function InvoicePreviewModal({ isOpen, onOpenChange, invoiceData }: Invoi
             </div>
 
             {/* Payment Terms & Notes */}
-            {invoiceData.paymentTerms && (
-              <div className="mb-4">
-                <h4 className="font-headline font-semibold mb-1">Payment Terms:</h4>
-                <p className="text-sm">{invoiceData.paymentTerms}</p>
-              </div>
-            )}
+            <div className="space-y-4 text-sm text-muted-foreground">
+              {invoiceData.paymentTerms && (
+                <div>
+                  <h4 className="font-headline font-semibold mb-1 text-card-foreground">Payment Terms</h4>
+                  <p className="whitespace-pre-wrap">{invoiceData.paymentTerms}</p>
+                </div>
+              )}
+              {invoiceData.notes && (
+                <div>
+                  <h4 className="font-headline font-semibold mb-1 text-card-foreground">Notes</h4>
+                  <p className="whitespace-pre-wrap">{invoiceData.notes}</p>
+                </div>
+              )}
+            </div>
             
             <div className="mt-8 text-center text-xs text-muted-foreground">
               <p>Thank you for your business!</p>

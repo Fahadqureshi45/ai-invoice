@@ -63,6 +63,7 @@ const invoiceFormSchema = z.object({
   invoiceDate: z.date({ required_error: "Invoice date is required" }),
   dueDate: z.date({ required_error: "Due date is required" }),
   paymentTerms: z.string().optional(),
+  notes: z.string().optional(),
   items: z.array(invoiceItemSchema).min(1, "At least one item is required"),
   taxRate: z.number().min(0, "Tax rate cannot be negative").max(100, "Tax rate cannot exceed 100"),
 });
@@ -87,6 +88,7 @@ export default function InvoiceForm({ onInvoiceSaved, setInvoices }: InvoiceForm
       invoiceDate: undefined,
       dueDate: undefined,
       paymentTerms: 'Net 30 Days',
+      notes: 'Thank you for your business!',
       items: [{ id: '', description: '', quantity: 1, rate: 0 }],
       taxRate: 0,
     },
@@ -441,19 +443,6 @@ export default function InvoiceForm({ onInvoiceSaved, setInvoices }: InvoiceForm
                   </FormItem>
                 )}
               />
-              <FormField
-                control={form.control}
-                name="paymentTerms"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Payment Terms</FormLabel>
-                    <FormControl>
-                      <Input placeholder="Net 30" {...field} className="font-body"/>
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
             </div>
           </InvoiceSection>
         </div>
@@ -539,6 +528,37 @@ export default function InvoiceForm({ onInvoiceSaved, setInvoices }: InvoiceForm
            {form.formState.errors.items?.root && (
               <p className="text-sm font-medium text-destructive mt-2">{form.formState.errors.items.root.message}</p>
            )}
+        </InvoiceSection>
+
+        <InvoiceSection title="Notes & Terms">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+            <FormField
+              control={form.control}
+              name="paymentTerms"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Payment Terms</FormLabel>
+                  <FormControl>
+                    <Textarea placeholder="e.g., Net 30, Payment due upon receipt" {...field} className="font-body h-24"/>
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="notes"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Notes</FormLabel>
+                  <FormControl>
+                    <Textarea placeholder="e.g., Thank you for your business!" {...field} className="font-body h-24"/>
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+          </div>
         </InvoiceSection>
 
         <InvoiceSection title="Summary">
