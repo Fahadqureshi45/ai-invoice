@@ -28,10 +28,9 @@ import {
 } from "@/components/ui/table";
 import { DatePicker } from '@/components/date-picker';
 import { InvoiceSection } from '@/components/invoice-section';
-import { AISuggester } from '@/components/ai-suggester';
 import { InvoicePreviewModal } from '@/components/invoice-preview-modal';
-import type { InvoiceData, InvoiceItem, SuggestedItem } from '@/lib/types';
-import { PlusCircle, Trash2, Eye, Download, Save, Image as ImageIcon, XCircle } from 'lucide-react';
+import type { InvoiceData, InvoiceItem } from '@/lib/types';
+import { PlusCircle, Trash2, Eye, Save, Image as ImageIcon, XCircle } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { Separator } from './ui/separator';
 import Image from 'next/image';
@@ -196,15 +195,6 @@ export default function InvoiceForm({ onInvoiceSaved, setInvoices }: InvoiceForm
 
   const handleAddItem = () => {
     append({ id: crypto.randomUUID(), description: '', quantity: 1, rate: 0 });
-  };
-
-  const handleSuggestionSelect = (suggestion: SuggestedItem) => {
-    append({
-      id: crypto.randomUUID(),
-      description: suggestion.description,
-      quantity: 1,
-      rate: suggestion.rate,
-    });
   };
   
   const handlePreview = () => {
@@ -550,8 +540,6 @@ export default function InvoiceForm({ onInvoiceSaved, setInvoices }: InvoiceForm
               <p className="text-sm font-medium text-destructive mt-2">{form.formState.errors.items.root.message}</p>
            )}
         </InvoiceSection>
-
-        <AISuggester onSuggestionSelect={handleSuggestionSelect} />
 
         <InvoiceSection title="Summary">
           <div className="space-y-4 md:w-1/2 ml-auto">

@@ -32,8 +32,3 @@ export interface InvoiceData {
   items: InvoiceItem[];
   taxRate: number; // Percentage
 }
-
-export interface SuggestedItem {
-  description: string;
-  rate: number;
-}
