@@ -30,8 +30,10 @@ export function InvoicePreviewModal({ isOpen, onOpenChange, invoiceData }: Invoi
 
   const currencySymbol = getCurrencySymbol(invoiceData.currency);
   const subtotal = invoiceData.items.reduce((sum, item) => sum + item.quantity * item.rate, 0);
-  const taxAmount = subtotal * (invoiceData.taxRate / 100);
-  const total = subtotal + taxAmount;
+  const discountAmount = subtotal * ((invoiceData.discountRate || 0) / 100);
+  const taxableAmount = subtotal - discountAmount;
+  const taxAmount = taxableAmount * (invoiceData.taxRate / 100);
+  const total = taxableAmount + taxAmount;
 
   const { company: companyInfo } = invoiceData;
 
@@ -116,6 +118,12 @@ export function InvoicePreviewModal({ isOpen, onOpenChange, invoiceData }: Invoi
                   <span>Subtotal:</span>
                   <span>{currencySymbol}{subtotal.toFixed(2)}</span>
                 </div>
+                {invoiceData.discountRate && invoiceData.discountRate > 0 && (
+                  <div className="flex justify-between mb-1 text-destructive">
+                    <span>Discount ({invoiceData.discountRate}%):</span>
+                    <span>-{currencySymbol}{discountAmount.toFixed(2)}</span>
+                  </div>
+                )}
                 <div className="flex justify-between mb-1">
                   <span>Tax ({invoiceData.taxRate}%):</span>
                   <span>{currencySymbol}{taxAmount.toFixed(2)}</span>

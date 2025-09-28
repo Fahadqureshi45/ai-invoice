@@ -75,6 +75,7 @@ const invoiceFormSchema = z.object({
   notes: z.string().optional(),
   items: z.array(invoiceItemSchema).min(1, "At least one item is required"),
   taxRate: z.number().min(0, "Tax rate cannot be negative").max(100, "Tax rate cannot exceed 100"),
+  discountRate: z.number().min(0, "Discount rate cannot be negative").max(100, "Discount rate cannot exceed 100").optional(),
 });
 
 interface InvoiceFormProps {
@@ -101,6 +102,7 @@ export default function InvoiceForm({ onInvoiceSaved, setInvoices }: InvoiceForm
       notes: 'Thank you for your business!',
       items: [{ id: '', description: '', quantity: 1, rate: 0 }],
       taxRate: 0,
+      discountRate: 0,
     },
   });
 
@@ -156,6 +158,7 @@ export default function InvoiceForm({ onInvoiceSaved, setInvoices }: InvoiceForm
 
   const watchedItems = form.watch("items");
   const watchedTaxRate = form.watch("taxRate");
+  const watchedDiscountRate = form.watch("discountRate");
   const watchedCompany = form.watch("company");
   const watchedLogoUrl = form.watch("company.logoUrl");
   const watchedCurrency = form.watch("currency");
@@ -171,8 +174,10 @@ export default function InvoiceForm({ onInvoiceSaved, setInvoices }: InvoiceForm
   }, [watchedCompany]);
 
   const subtotal = watchedItems.reduce((sum, item) => sum + (item.quantity * item.rate), 0);
-  const taxAmount = subtotal * (watchedTaxRate / 100);
-  const total = subtotal + taxAmount;
+  const discountAmount = subtotal * ((watchedDiscountRate || 0) / 100);
+  const taxableAmount = subtotal - discountAmount;
+  const taxAmount = taxableAmount * (watchedTaxRate / 100);
+  const total = taxableAmount + taxAmount;
 
   const onSubmit = (data: InvoiceData) => {
     console.log("Invoice Data:", data);
@@ -607,6 +612,26 @@ export default function InvoiceForm({ onInvoiceSaved, setInvoices }: InvoiceForm
               <Label className="font-headline text-lg">Subtotal</Label>
               <span className="font-body text-lg">{currencySymbol}{subtotal.toFixed(2)}</span>
             </div>
+             <FormField
+              control={form.control}
+              name="discountRate"
+              render={({ field }) => (
+                <FormItem className="flex justify-between items-center">
+                  <FormLabel className="font-headline text-lg">Discount Rate (%)</FormLabel>
+                  <div className="flex items-center w-1/3">
+                    <FormControl>
+                      <Input type="number" {...field} onChange={e => field.onChange(parseFloat(e.target.value) || 0)} className="font-body text-right" />
+                    </FormControl>
+                     <FormMessage className="ml-2" />
+                  </div>
+                </FormItem>
+              )}
+            />
+            <div className="flex justify-between items-center">
+              <Label className="font-headline text-lg">Discount Amount</Label>
+              <span className="font-body text-lg text-destructive">-{currencySymbol}{discountAmount.toFixed(2)}</span>
+            </div>
+            <Separator />
             <FormField
               control={form.control}
               name="taxRate"
