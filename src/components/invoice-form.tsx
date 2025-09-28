@@ -38,10 +38,11 @@ import { InvoiceSection } from '@/components/invoice-section';
 import { InvoicePreviewModal } from '@/components/invoice-preview-modal';
 import type { InvoiceData } from '@/lib/types';
 import { currencies, getCurrencySymbol } from '@/lib/currencies';
-import { PlusCircle, Trash2, Eye, Save, Image as ImageIcon, XCircle } from 'lucide-react';
+import { PlusCircle, Trash2, Eye, Save, Image as ImageIcon, XCircle, UploadCloud } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { Separator } from './ui/separator';
 import Image from 'next/image';
+import { cn } from '@/lib/utils';
 
 const invoiceItemSchema = z.object({
   id: z.string(),
@@ -89,6 +90,7 @@ export default function InvoiceForm({ onInvoiceSaved, setInvoices }: InvoiceForm
   const { toast } = useToast();
   const [isPreviewOpen, setIsPreviewOpen] = useState(false);
   const [currentInvoiceDataForPreview, setCurrentInvoiceDataForPreview] = useState<InvoiceData | null>(null);
+  const [isDragging, setIsDragging] = useState(false);
 
   const form = useForm<InvoiceData>({
     resolver: zodResolver(invoiceFormSchema),
@@ -251,8 +253,7 @@ export default function InvoiceForm({ onInvoiceSaved, setInvoices }: InvoiceForm
     )(); 
   };
   
-  const handleLogoUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
+ const handleFile = (file: File) => {
     if (file) {
       if (file.size > 2 * 1024 * 1024) { // 2MB limit
         toast({
@@ -270,10 +271,33 @@ export default function InvoiceForm({ onInvoiceSaved, setInvoices }: InvoiceForm
     }
   };
 
+  const handleLogoUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    handleFile(file!);
+  };
+  
+  const handleDrag = (e: React.DragEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (e.type === "dragenter" || e.type === "dragover") {
+      setIsDragging(true);
+    } else if (e.type === "dragleave") {
+      setIsDragging(false);
+    }
+  };
+
+  const handleDrop = (e: React.DragEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setIsDragging(false);
+    if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+      handleFile(e.dataTransfer.files[0]);
+    }
+  };
 
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
+      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8" onDragEnter={handleDrag}>
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           <InvoiceSection title="Your Company" className="lg:col-span-1">
             <div className="space-y-4">
@@ -283,39 +307,55 @@ export default function InvoiceForm({ onInvoiceSaved, setInvoices }: InvoiceForm
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>Company Logo</FormLabel>
-                    <FormDescription>Recommended size: 500x500px, max 2MB.</FormDescription>
+                     <FormDescription>Recommended size: 500x500px, max 2MB.</FormDescription>
                     <FormControl>
-                      <div>
-                        <Input 
+                      <div
+                        className={cn(
+                          "relative mt-2 flex justify-center rounded-lg border-2 border-dashed border-border px-6 pt-5 pb-6 transition-colors",
+                          { "bg-accent": isDragging }
+                        )}
+                        onDragEnter={handleDrag}
+                        onDragLeave={handleDrag}
+                        onDragOver={handleDrag}
+                        onDrop={handleDrop}
+                      >
+                         <Input 
                           type="file" 
                           id="logo-upload" 
                           className="hidden" 
                           accept="image/png, image/jpeg, image/gif"
                           onChange={handleLogoUpload}
-                        />
-                        <label 
-                          htmlFor="logo-upload" 
-                          className="cursor-pointer w-full inline-flex items-center justify-center rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 border border-input bg-background hover:bg-accent hover:text-accent-foreground h-10 px-4 py-2"
-                        >
-                          <ImageIcon className="mr-2 h-4 w-4" />
-                          <span>{watchedLogoUrl ? "Change logo" : "Upload logo"}</span>
-                        </label>
+                          />
+                        {watchedLogoUrl ? (
+                          <div className="relative w-full h-32">
+                             <Image src={watchedLogoUrl} alt="Company logo preview" layout="fill" objectFit="contain" className="rounded-md" />
+                             <Button 
+                              type="button"
+                              variant="destructive" 
+                              size="icon" 
+                              className="absolute -top-3 -right-3 h-8 w-8 rounded-full shadow-md"
+                              onClick={() => form.setValue("company.logoUrl", "")}
+                            >
+                              <XCircle className="h-5 w-5" />
+                            </Button>
+                          </div>
+                        ) : (
+                          <label 
+                            htmlFor="logo-upload" 
+                            className="w-full text-center space-y-1 cursor-pointer"
+                          >
+                            <UploadCloud className="mx-auto h-12 w-12 text-muted-foreground" />
+                            <div className="flex text-sm text-muted-foreground">
+                              <span className="relative rounded-md font-medium text-primary focus-within:outline-none focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2 hover:text-primary/80">
+                                <span>Upload a file</span>
+                              </span>
+                              <p className="pl-1">or drag and drop</p>
+                            </div>
+                            <p className="text-xs text-muted-foreground">PNG, JPG, GIF up to 2MB</p>
+                          </label>
+                        )}
                       </div>
                     </FormControl>
-                    {watchedLogoUrl && (
-                      <div className="mt-4 relative w-32 h-32 border rounded-md p-2">
-                        <Image src={watchedLogoUrl} alt="Company logo preview" layout="fill" objectFit="contain" />
-                        <Button 
-                          type="button"
-                          variant="ghost" 
-                          size="icon" 
-                          className="absolute -top-2 -right-2 h-6 w-6 rounded-full bg-destructive text-destructive-foreground hover:bg-destructive/90"
-                          onClick={() => form.setValue("company.logoUrl", "")}
-                        >
-                          <XCircle className="h-4 w-4" />
-                        </Button>
-                      </div>
-                    )}
                     <FormMessage />
                   </FormItem>
                 )}
@@ -743,3 +783,4 @@ export default function InvoiceForm({ onInvoiceSaved, setInvoices }: InvoiceForm
     
 
     
+
