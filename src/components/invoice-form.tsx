@@ -44,6 +44,7 @@ import { useToast } from '@/hooks/use-toast';
 import { Separator } from './ui/separator';
 import Image from 'next/image';
 import { cn } from '@/lib/utils';
+import { AISuggester } from '@/components/ai-suggester';
 
 const invoiceItemSchema = z.object({
   id: z.string(),
@@ -252,7 +253,11 @@ export default function InvoiceForm({ onInvoiceSaved, setInvoices }: InvoiceForm
       // After saving, reset fields for a new invoice but keep company info
       const savedCompanyInfoRaw = localStorage.getItem('companyInfo');
       const savedCompanyInfo = savedCompanyInfoRaw ? JSON.parse(savedCompanyInfoRaw) : {};
-      form.reset(getNewInvoiceData(savedCompanyInfo));
+      const newInvoiceData = getNewInvoiceData(savedCompanyInfo);
+      newInvoiceData.discountValue = 0;
+      newInvoiceData.shippingCost = 0;
+      form.reset(newInvoiceData);
+
 
     } catch (error) {
        console.error("Failed to save invoice to local storage:", error);
@@ -750,7 +755,7 @@ export default function InvoiceForm({ onInvoiceSaved, setInvoices }: InvoiceForm
           </div>
         </InvoiceSection>
 
-        <InvoiceSection title="Notes">
+        <InvoiceSection title="Terms">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
             <FormField
               control={form.control}
@@ -897,5 +902,7 @@ export default function InvoiceForm({ onInvoiceSaved, setInvoices }: InvoiceForm
     </Form>
   );
 }
+
+    
 
     

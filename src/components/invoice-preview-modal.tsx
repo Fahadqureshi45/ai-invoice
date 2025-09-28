@@ -71,18 +71,19 @@ export function InvoicePreviewModal({ isOpen, onOpenChange, invoiceData }: Invoi
         const canvasWidth = canvas.width;
         const canvasHeight = canvas.height;
         const ratio = canvasWidth / canvasHeight;
-        const width = pdfWidth;
-        const height = width / ratio;
+        let width = pdfWidth;
+        let height = width / ratio;
 
-        let position = 0;
-        let heightLeft = height;
-
-        if (height <= pdfHeight) {
-          pdf.addImage(imgData, 'PNG', 0, 0, width, height);
-        } else {
-          // Fallback for very long invoices, though not perfect.
-           pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, pdfHeight * (pdfWidth / canvasWidth) * (canvasHeight/pdfHeight)  );
+        if (height > pdfHeight) {
+          height = pdfHeight;
+          width = height * ratio;
         }
+
+        const x = (pdfWidth - width) / 2;
+        const y = 0;
+
+
+        pdf.addImage(imgData, 'PNG', x, y, width, height);
 
         pdf.save(`invoice-${invoiceData.invoiceNumber}.pdf`);
       });
@@ -247,3 +248,5 @@ export function InvoicePreviewModal({ isOpen, onOpenChange, invoiceData }: Invoi
     </Dialog>
   );
 }
+
+    
