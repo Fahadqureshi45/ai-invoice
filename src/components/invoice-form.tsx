@@ -727,7 +727,7 @@ export default function InvoiceForm({ onInvoiceSaved, setInvoices }: InvoiceForm
             <Eye className="mr-2 h-4 w-4" /> Preview
           </Button>
           <Button type="submit" className="font-body bg-primary hover:bg-primary/90">
-            <Save className="mr-2 h-4 w-4" /> Save & Preview
+            <Save className="mr-2 h-4 w-4" /> Create Invoice
           </Button>
         </div>
       </form>
