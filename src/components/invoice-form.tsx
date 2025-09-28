@@ -37,14 +37,13 @@ import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { DatePicker } from '@/components/date-picker';
 import { InvoiceSection } from '@/components/invoice-section';
 import { InvoicePreviewModal } from '@/components/invoice-preview-modal';
-import type { InvoiceData } from '@/lib/types';
+import type { InvoiceData, SuggestedItem } from '@/lib/types';
 import { currencies, getCurrencySymbol } from '@/lib/currencies';
 import { PlusCircle, Trash2, Eye, Save, XCircle, UploadCloud } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { Separator } from './ui/separator';
 import Image from 'next/image';
 import { cn } from '@/lib/utils';
-import { AISuggester } from '@/components/ai-suggester';
 
 const invoiceItemSchema = z.object({
   id: z.string(),
@@ -902,6 +901,8 @@ export default function InvoiceForm({ onInvoiceSaved, setInvoices }: InvoiceForm
     </Form>
   );
 }
+
+    
 
     
 
