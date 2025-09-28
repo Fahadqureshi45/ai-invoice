@@ -15,6 +15,7 @@ export const currencies: Currency[] = [
   { value: 'CHF', label: 'CHF - Swiss Franc', symbol: 'CHF' },
   { value: 'CNY', label: 'CNY - Chinese Yuan', symbol: '¥' },
   { value: 'INR', label: 'INR - Indian Rupee', symbol: '₹' },
+  { value: 'PKR', label: 'PKR - Pakistani Rupee', symbol: 'Rs' },
 ];
 
 export const getCurrencySymbol = (currencyCode: string): string => {
