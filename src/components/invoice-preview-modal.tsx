@@ -25,6 +25,13 @@ interface InvoicePreviewModalProps {
   invoiceData: InvoiceData | null;
 }
 
+const paymentMethodLabels = {
+  bank: 'Bank details',
+  paypal: 'PayPal',
+  binance: 'Binance Pay',
+  crypto: 'Crypto Currency',
+};
+
 export function InvoicePreviewModal({ isOpen, onOpenChange, invoiceData }: InvoicePreviewModalProps) {
   if (!invoiceData) return null;
 
@@ -156,8 +163,14 @@ export function InvoicePreviewModal({ isOpen, onOpenChange, invoiceData }: Invoi
               </div>
             </div>
 
-            {/* Terms & Notes */}
+            {/* Terms, Notes & Payment Method */}
             <div className="space-y-4 text-sm text-muted-foreground">
+              {invoiceData.paymentMethod && (
+                <div>
+                  <h4 className="font-headline font-semibold mb-1 text-card-foreground">Payment Method</h4>
+                  <p>{paymentMethodLabels[invoiceData.paymentMethod]}</p>
+                </div>
+              )}
               {invoiceData.paymentTerms && (
                 <div>
                   <h4 className="font-headline font-semibold mb-1 text-card-foreground">Terms</h4>
@@ -197,5 +210,3 @@ export function InvoicePreviewModal({ isOpen, onOpenChange, invoiceData }: Invoi
     </Dialog>
   );
 }
-
-    

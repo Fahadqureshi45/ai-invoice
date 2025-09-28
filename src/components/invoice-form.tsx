@@ -33,12 +33,13 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { DatePicker } from '@/components/date-picker';
 import { InvoiceSection } from '@/components/invoice-section';
 import { InvoicePreviewModal } from '@/components/invoice-preview-modal';
 import type { InvoiceData } from '@/lib/types';
 import { currencies, getCurrencySymbol } from '@/lib/currencies';
-import { PlusCircle, Trash2, Eye, Save, Image as ImageIcon, XCircle, UploadCloud } from 'lucide-react';
+import { PlusCircle, Trash2, Eye, Save, XCircle, UploadCloud } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { Separator } from './ui/separator';
 import Image from 'next/image';
@@ -72,6 +73,7 @@ const invoiceFormSchema = z.object({
   invoiceDate: z.date({ required_error: "Invoice date is required" }),
   dueDate: z.date({ required_error: "Due date is required" }),
   currency: z.string().min(1, "Currency is required"),
+  paymentMethod: z.enum(['bank', 'paypal', 'binance', 'crypto']),
   paymentTerms: z.string().optional(),
   notes: z.string().optional(),
   items: z.array(invoiceItemSchema).min(1, "At least one item is required"),
@@ -102,6 +104,7 @@ export default function InvoiceForm({ onInvoiceSaved, setInvoices }: InvoiceForm
       invoiceDate: undefined,
       dueDate: undefined,
       currency: 'USD',
+      paymentMethod: 'bank',
       paymentTerms: 'Net 30 Days',
       notes: 'Thank you for your business!',
       items: [{ id: '', description: '', quantity: 1, rate: 0 }],
@@ -168,6 +171,7 @@ export default function InvoiceForm({ onInvoiceSaved, setInvoices }: InvoiceForm
       discountType: 'percentage',
       discountValue: 0,
       shippingCost: 0,
+      paymentMethod: 'bank',
       notes: 'Thank you for your business!',
       paymentTerms: 'Net 30 Days',
     };
@@ -649,6 +653,59 @@ export default function InvoiceForm({ onInvoiceSaved, setInvoices }: InvoiceForm
            )}
         </InvoiceSection>
 
+        <InvoiceSection title="Payment Detail">
+            <FormField
+              control={form.control}
+              name="paymentMethod"
+              render={({ field }) => (
+                <FormItem className="space-y-3">
+                  <FormLabel>Select Payment Method</FormLabel>
+                  <FormControl>
+                    <RadioGroup
+                      onValueChange={field.onChange}
+                      defaultValue={field.value}
+                      className="flex flex-col space-y-1"
+                    >
+                      <FormItem className="flex items-center space-x-3 space-y-0">
+                        <FormControl>
+                          <RadioGroupItem value="bank" />
+                        </FormControl>
+                        <FormLabel className="font-normal">
+                          Bank details
+                        </FormLabel>
+                      </FormItem>
+                      <FormItem className="flex items-center space-x-3 space-y-0">
+                        <FormControl>
+                          <RadioGroupItem value="paypal" />
+                        </FormControl>
+                        <FormLabel className="font-normal">
+                          PayPal
+                        </FormLabel>
+                      </FormItem>
+                      <FormItem className="flex items-center space-x-3 space-y-0">
+                        <FormControl>
+                          <RadioGroupItem value="binance" />
+                        </FormControl>
+                        <FormLabel className="font-normal">
+                          Binance Pay
+                        </FormLabel>
+                      </FormItem>
+                       <FormItem className="flex items-center space-x-3 space-y-0">
+                        <FormControl>
+                          <RadioGroupItem value="crypto" />
+                        </FormControl>
+                        <FormLabel className="font-normal">
+                          Crypto Currency
+                        </FormLabel>
+                      </FormItem>
+                    </RadioGroup>
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+        </InvoiceSection>
+
         <InvoiceSection title="Notes">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
             <FormField
@@ -796,13 +853,3 @@ export default function InvoiceForm({ onInvoiceSaved, setInvoices }: InvoiceForm
     </Form>
   );
 }
-
-    
-
-    
-
-
-
-    
-
-    
