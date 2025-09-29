@@ -502,7 +502,7 @@ export default function InvoiceForm({ onInvoiceSaved, setInvoices }: InvoiceForm
                   <FormItem>
                     <FormLabel>Invoice Number</FormLabel>
                     <FormControl>
-                      <Input placeholder="INV-001" {...field} className="font-body"/>
+                      <Input placeholder="INV-0001" {...field} className="font-body"/>
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -892,6 +892,8 @@ export default function InvoiceForm({ onInvoiceSaved, setInvoices }: InvoiceForm
     
 
 
+
+    
 
     
 
