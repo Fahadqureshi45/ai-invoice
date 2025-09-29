@@ -108,21 +108,21 @@ export function InvoicePreviewModal({ isOpen, onOpenChange, invoiceData }: Invoi
             
             {/* From, To, Details */}
             <div className="grid grid-cols-3 gap-8 mb-8 text-sm">
-                <div>
+                <div className="space-y-1 whitespace-nowrap">
                   <h3 className="font-headline font-semibold mb-2 text-primary">Your Company</h3>
                   <p className="font-bold">{companyInfo.name}</p>
                   <p>{companyInfo.address}</p>
                   <p>{companyInfo.email}</p>
                   {companyInfo.phone && <p>{companyInfo.phone}</p>}
                 </div>
-                <div>
+                <div className="space-y-1 whitespace-nowrap">
                   <h3 className="font-headline font-semibold mb-2 text-primary">Customer Information</h3>
                   <p className="font-bold">{invoiceData.customer.name}</p>
                   <p>{invoiceData.customer.address}</p>
                   <p>{invoiceData.customer.email}</p>
                   {invoiceData.customer.phone && <p>{invoiceData.customer.phone}</p>}
                 </div>
-                <div className="text-right">
+                <div className="text-right space-y-1 whitespace-nowrap">
                   <h3 className="font-headline font-semibold mb-2 text-primary">Invoice Details</h3>
                   <p><strong>Invoice #:</strong> {invoiceData.invoiceNumber}</p>
                   <p><strong>Date:</strong> {format(invoiceData.invoiceDate, 'PPP')}</p>
