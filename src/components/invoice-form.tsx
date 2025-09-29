@@ -453,7 +453,7 @@ export default function InvoiceForm({ onInvoiceSaved, setInvoices }: InvoiceForm
             </div>
           </InvoiceSection>
           
-          <InvoiceSection title="Customer Information" className="lg:col-span-1">
+          <InvoiceSection title="Customer" className="lg:col-span-1">
             <div className="space-y-4">
               <FormField
                 control={form.control}
@@ -910,3 +910,4 @@ export default function InvoiceForm({ onInvoiceSaved, setInvoices }: InvoiceForm
     
 
     
+

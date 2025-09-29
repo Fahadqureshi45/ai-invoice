@@ -89,14 +89,10 @@ export function InvoicePreviewModal({ isOpen, onOpenChange, invoiceData }: Invoi
 
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
-      <DialogContent 
-        className="max-w-4xl font-body"
-        aria-labelledby="invoice-preview-title"
-        aria-describedby="invoice-preview-description"
-      >
+      <DialogContent className="max-w-4xl font-body">
         <DialogHeader>
-          <DialogTitle id="invoice-preview-title" className="font-headline text-2xl text-primary">Invoice Preview</DialogTitle>
-          <DialogDescription id="invoice-preview-description" className="font-body sr-only">Review the invoice details below.</DialogDescription>
+          <DialogTitle>Invoice Preview</DialogTitle>
+          <DialogDescription className="sr-only">Review the invoice details below.</DialogDescription>
         </DialogHeader>
         
         <ScrollArea className="max-h-[70vh] p-1">
@@ -128,7 +124,7 @@ export function InvoicePreviewModal({ isOpen, onOpenChange, invoiceData }: Invoi
                   {companyInfo.phone && <p>{companyInfo.phone}</p>}
                 </div>
                 <div className="space-y-1" style={{wordBreak: 'break-word'}}>
-                  <h3 className="font-headline font-semibold mb-2 text-primary whitespace-nowrap">Customer Information</h3>
+                  <h3 className="font-headline font-semibold mb-2 text-primary whitespace-nowrap">Customer</h3>
                   <p className="font-bold">{invoiceData.customer.name}</p>
                   <p className="whitespace-pre-wrap">{invoiceData.customer.address}</p>
                   <p>{invoiceData.customer.email}</p>
@@ -255,3 +251,4 @@ export function InvoicePreviewModal({ isOpen, onOpenChange, invoiceData }: Invoi
 }
 
     
+
