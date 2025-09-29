@@ -67,18 +67,6 @@ export function InvoicePreviewModal({ isOpen, onOpenChange, invoiceData }: Invoi
         const imgData = canvas.toDataURL('image/png');
         const pdf = new jsPDF('p', 'mm', 'a4');
         const pdfWidth = pdf.internal.pageSize.getWidth();
-        const pdfHeight = pdf.internal.pageSize.getHeight();
-        const imgWidth = canvas.width;
-        const imgHeight = canvas.height;
-        const ratio = imgWidth / imgHeight;
-        
-        let width = pdfWidth;
-        let height = width / ratio;
-
-        if (height > pdfHeight) {
-          height = pdfHeight;
-          width = height * ratio;
-        }
         
         pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, 0);
         pdf.save(`invoice-${invoiceData.invoiceNumber}.pdf`);
