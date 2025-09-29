@@ -57,9 +57,6 @@ export function InvoicePreviewModal({ isOpen, onOpenChange, invoiceData }: Invoi
 
   const { company: companyInfo } = invoiceData;
 
-  const titleId = "invoice-preview-title";
-  const descriptionId = "invoice-preview-description";
-  
   const handleDownloadPdf = () => {
     const input = document.getElementById('invoice-preview-content');
     if (input) {
@@ -94,12 +91,10 @@ export function InvoicePreviewModal({ isOpen, onOpenChange, invoiceData }: Invoi
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
       <DialogContent 
         className="max-w-4xl font-body"
-        aria-labelledby={titleId}
-        aria-describedby={descriptionId}
       >
         <DialogHeader>
-          <DialogTitle id={titleId} className="font-headline text-2xl text-primary">Invoice Preview</DialogTitle>
-          <DialogDescription id={descriptionId} className="font-body sr-only">Review the invoice details below.</DialogDescription>
+          <DialogTitle className="font-headline text-2xl text-primary">Invoice Preview</DialogTitle>
+          <DialogDescription className="font-body sr-only">Review the invoice details below.</DialogDescription>
         </DialogHeader>
         
         <ScrollArea className="max-h-[70vh] p-1">
