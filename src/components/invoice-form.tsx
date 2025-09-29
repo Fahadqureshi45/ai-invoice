@@ -39,7 +39,7 @@ import { InvoiceSection } from '@/components/invoice-section';
 import { InvoicePreviewModal } from '@/components/invoice-preview-modal';
 import type { InvoiceData } from '@/lib/types';
 import { currencies, getCurrencySymbol } from '@/lib/currencies';
-import { PlusCircle, Trash2, Eye, Save, XCircle, UploadCloud } from 'lucide-react';
+import { PlusCircle, Trash2, Save, XCircle, UploadCloud } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { Separator } from './ui/separator';
 import Image from 'next/image';
@@ -269,23 +269,6 @@ export default function InvoiceForm({ onInvoiceSaved, setInvoices }: InvoiceForm
 
   const handleAddItem = () => {
     append({ id: crypto.randomUUID(), description: '', quantity: 1, rate: 0 });
-  };
-  
-  const handlePreview = () => {
-    form.handleSubmit(
-      (data) => { 
-        setCurrentInvoiceDataForPreview(data);
-        setIsPreviewOpen(true);
-      },
-      (errors) => { 
-        console.error("Form validation errors:", errors);
-        toast({
-          title: "Validation Error",
-          description: "Please fix the errors in the form before previewing.",
-          variant: "destructive",
-        });
-      }
-    )(); 
   };
   
  const handleFile = (file: File) => {
@@ -890,9 +873,6 @@ export default function InvoiceForm({ onInvoiceSaved, setInvoices }: InvoiceForm
         </InvoiceSection>
 
         <div className="flex justify-end space-x-4 pt-8">
-          <Button type="button" variant="outline" onClick={handlePreview} className="font-body">
-            <Eye className="mr-2 h-4 w-4" /> Preview
-          </Button>
           <Button type="submit" className="font-body bg-primary hover:bg-primary/90">
             <Save className="mr-2 h-4 w-4" /> Create Invoice
           </Button>
@@ -912,5 +892,7 @@ export default function InvoiceForm({ onInvoiceSaved, setInvoices }: InvoiceForm
     
 
 
+
+    
 
     
