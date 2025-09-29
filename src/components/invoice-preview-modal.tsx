@@ -58,6 +58,7 @@ export function InvoicePreviewModal({ isOpen, onOpenChange, invoiceData }: Invoi
   const { company: companyInfo } = invoiceData;
 
   const titleId = "invoice-preview-title";
+  const descriptionId = "invoice-preview-description";
   
   const handleDownloadPdf = () => {
     const input = document.getElementById('invoice-preview-content');
@@ -71,7 +72,7 @@ export function InvoicePreviewModal({ isOpen, onOpenChange, invoiceData }: Invoi
         width: canvasWidth, // Set a fixed width for the canvas
         windowWidth: canvasWidth, // Force the window width to match
       }).then((canvas) => {
-        const imgData = canvas.toDataURL('image/jpeg', 0.8);
+        const imgData = canvas.toDataURL('image/png', 1.0); // Using PNG for better quality
         const pdf = new jsPDF('p', 'mm', 'a4');
         const pdfWidth = pdf.internal.pageSize.getWidth();
         const pdfHeight = pdf.internal.pageSize.getHeight();
@@ -86,10 +87,10 @@ export function InvoicePreviewModal({ isOpen, onOpenChange, invoiceData }: Invoi
           imgWidth = imgHeight * canvasAspectRatio;
         }
 
-        const x = 0; // Align to the left
+        const x = (pdfWidth - imgWidth) / 2; // Center the image
         const y = 0;
 
-        pdf.addImage(imgData, 'JPEG', x, y, imgWidth, imgHeight);
+        pdf.addImage(imgData, 'PNG', x, y, imgWidth, imgHeight);
         pdf.save(`invoice-${invoiceData.invoiceNumber}.pdf`);
       });
     }
@@ -104,11 +105,11 @@ export function InvoicePreviewModal({ isOpen, onOpenChange, invoiceData }: Invoi
       >
         <DialogHeader>
           <DialogTitle id={titleId} className="font-headline text-2xl text-primary">Invoice Preview</DialogTitle>
-          <DialogDescription className="font-body">Review the invoice details below.</DialogDescription>
+          <DialogDescription id={descriptionId} className="font-body sr-only">Review the invoice details below.</DialogDescription>
         </DialogHeader>
         
         <ScrollArea className="max-h-[70vh] p-1">
-          <div className="p-6 border rounded-lg bg-card text-card-foreground min-w-[700px]" id="invoice-preview-content">
+          <div className="p-6 border rounded-lg bg-card text-card-foreground min-w-[800px]" id="invoice-preview-content">
             {/* Header */}
             <div className="flex justify-between items-start mb-8 pb-4 border-b">
                <div className="flex items-center gap-4">
@@ -127,7 +128,7 @@ export function InvoicePreviewModal({ isOpen, onOpenChange, invoiceData }: Invoi
             </div>
             
             {/* From, To, Details */}
-            <div className="grid grid-cols-3 gap-8 mb-8 text-sm">
+             <div className="grid grid-cols-3 gap-8 mb-8 text-sm">
                 <div className="space-y-1">
                   <h3 className="font-headline font-semibold mb-2 text-primary whitespace-nowrap">Your Company</h3>
                   <p className="font-bold">{companyInfo.name}</p>
