@@ -63,34 +63,27 @@ export function InvoicePreviewModal({ isOpen, onOpenChange, invoiceData }: Invoi
   const handleDownloadPdf = () => {
     const input = document.getElementById('invoice-preview-content');
     if (input) {
-      // The idea is to have a virtual canvas with higher resolution
-      // that is wider than the screen to capture the full content without overflow issues.
-      const canvasWidth = 1080; // A good width for a standard A4 page
       html2canvas(input, { 
-        scale: 2, // Higher scale for better quality
+        scale: 2, 
         useCORS: true,
-        width: canvasWidth, // Set a fixed width for the canvas
-        windowWidth: canvasWidth, // Force the window width to match
       }).then((canvas) => {
-        const imgData = canvas.toDataURL('image/png', 1.0); // Using PNG for better quality
+        const imgData = canvas.toDataURL('image/jpeg', 0.9); 
         const pdf = new jsPDF('p', 'mm', 'a4');
         const pdfWidth = pdf.internal.pageSize.getWidth();
         const pdfHeight = pdf.internal.pageSize.getHeight();
-
         const canvasAspectRatio = canvas.width / canvas.height;
         let imgWidth = pdfWidth;
         let imgHeight = imgWidth / canvasAspectRatio;
 
-        // If the image height is greater than the PDF height, scale it down.
         if (imgHeight > pdfHeight) {
           imgHeight = pdfHeight;
           imgWidth = imgHeight * canvasAspectRatio;
         }
 
-        const x = (pdfWidth - imgWidth) / 2; // Center the image
+        const x = 0;
         const y = 0;
 
-        pdf.addImage(imgData, 'PNG', x, y, imgWidth, imgHeight);
+        pdf.addImage(imgData, 'JPEG', x, y, imgWidth, imgHeight);
         pdf.save(`invoice-${invoiceData.invoiceNumber}.pdf`);
       });
     }
@@ -102,6 +95,7 @@ export function InvoicePreviewModal({ isOpen, onOpenChange, invoiceData }: Invoi
       <DialogContent 
         className="max-w-4xl font-body"
         aria-labelledby={titleId}
+        aria-describedby={descriptionId}
       >
         <DialogHeader>
           <DialogTitle id={titleId} className="font-headline text-2xl text-primary">Invoice Preview</DialogTitle>
