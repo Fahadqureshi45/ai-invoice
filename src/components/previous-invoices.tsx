@@ -69,7 +69,7 @@ export function PreviousInvoices({ invoices }: PreviousInvoicesProps) {
                         {invoice.invoiceNumber} - {invoice.customer.name}
                       </p>
                       <p className="text-sm text-muted-foreground font-body">
-                        Due: {invoice.dueDate ? format(new Date(invoice.dueDate), 'PPP') : 'N/A'} | Total: {currencySymbol}{total.toFixed(2)}
+                        Due: {invoice.dueDate ? format(new Date(invoice.dueDate), 'MMM-dd-yyyy') : 'N/A'} | Total: {currencySymbol}{total.toFixed(2)}
                       </p>
                     </div>
                     <Button variant="outline" size="sm" onClick={() => handlePreview(invoice)}>

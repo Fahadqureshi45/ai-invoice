@@ -1,3 +1,4 @@
+
 "use client"
 
 import * as React from "react"
@@ -33,7 +34,7 @@ export function DatePicker({ value, onChange, disabled, className }: DatePickerP
           )}
         >
           <CalendarIcon className="mr-2 h-4 w-4" />
-          {value ? format(value, "PPP") : <span className="font-body">Pick a date</span>}
+          {value ? format(value, "MMM-dd-yyyy") : <span className="font-body">Pick a date</span>}
         </Button>
       </PopoverTrigger>
       <PopoverContent className="w-auto p-0" align="start">
