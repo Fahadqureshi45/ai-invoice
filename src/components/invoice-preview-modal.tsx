@@ -63,23 +63,34 @@ export function InvoicePreviewModal({ isOpen, onOpenChange, invoiceData }: Invoi
   const handleDownloadPdf = () => {
     const input = document.getElementById('invoice-preview-content');
     if (input) {
-      html2canvas(input, { scale: 2, useCORS: true }).then((canvas) => {
-        const imgData = canvas.toDataURL('image/jpeg', 0.8); // Use JPEG with 80% quality
+      // The idea is to have a virtual canvas with higher resolution
+      // that is wider than the screen to capture the full content without overflow issues.
+      const canvasWidth = 1080; // A good width for a standard A4 page
+      html2canvas(input, { 
+        scale: 2, // Higher scale for better quality
+        useCORS: true,
+        width: canvasWidth, // Set a fixed width for the canvas
+        windowWidth: canvasWidth, // Force the window width to match
+      }).then((canvas) => {
+        const imgData = canvas.toDataURL('image/jpeg', 0.8);
         const pdf = new jsPDF('p', 'mm', 'a4');
         const pdfWidth = pdf.internal.pageSize.getWidth();
         const pdfHeight = pdf.internal.pageSize.getHeight();
-        const canvasWidth = canvas.width;
-        const canvasHeight = canvas.height;
-        const ratio = canvasWidth / canvasHeight;
-        const widthInPdf = pdfWidth;
-        const heightInPdf = widthInPdf / ratio;
 
-        if (heightInPdf > pdfHeight) {
-            // TODO: Handle multi-page PDFs if content is too long
-            console.warn("Content is too long for a single page PDF. It may be cut off.");
+        const canvasAspectRatio = canvas.width / canvas.height;
+        let imgWidth = pdfWidth;
+        let imgHeight = imgWidth / canvasAspectRatio;
+
+        // If the image height is greater than the PDF height, scale it down.
+        if (imgHeight > pdfHeight) {
+          imgHeight = pdfHeight;
+          imgWidth = imgHeight * canvasAspectRatio;
         }
-        
-        pdf.addImage(imgData, 'JPEG', 0, 0, widthInPdf, heightInPdf);
+
+        const x = (pdfWidth - imgWidth) / 2; // Center the image
+        const y = 0;
+
+        pdf.addImage(imgData, 'JPEG', x, y, imgWidth, imgHeight);
         pdf.save(`invoice-${invoiceData.invoiceNumber}.pdf`);
       });
     }
@@ -119,22 +130,22 @@ export function InvoicePreviewModal({ isOpen, onOpenChange, invoiceData }: Invoi
             
             {/* From, To, Details */}
             <div className="grid grid-cols-3 gap-8 mb-8 text-sm">
-                <div className="space-y-1 whitespace-nowrap">
-                  <h3 className="font-headline font-semibold mb-2 text-primary">Your Company</h3>
+                <div className="space-y-1">
+                  <h3 className="font-headline font-semibold mb-2 text-primary whitespace-nowrap">Your Company</h3>
                   <p className="font-bold">{companyInfo.name}</p>
                   <p className="whitespace-pre-wrap">{companyInfo.address}</p>
                   <p>{companyInfo.email}</p>
                   {companyInfo.phone && <p>{companyInfo.phone}</p>}
                 </div>
-                <div className="space-y-1 whitespace-nowrap">
-                  <h3 className="font-headline font-semibold mb-2 text-primary">Customer Information</h3>
+                <div className="space-y-1">
+                  <h3 className="font-headline font-semibold mb-2 text-primary whitespace-nowrap">Customer Information</h3>
                   <p className="font-bold">{invoiceData.customer.name}</p>
                   <p className="whitespace-pre-wrap">{invoiceData.customer.address}</p>
                   <p>{invoiceData.customer.email}</p>
                   {invoiceData.customer.phone && <p>{invoiceData.customer.phone}</p>}
                 </div>
-                <div className="text-right space-y-1 whitespace-nowrap">
-                  <h3 className="font-headline font-semibold mb-2 text-primary">Invoice Details</h3>
+                <div className="text-right space-y-1">
+                  <h3 className="font-headline font-semibold mb-2 text-primary whitespace-nowrap">Invoice Details</h3>
                   <p><strong>Invoice #:</strong> {invoiceData.invoiceNumber}</p>
                   <p><strong>Date:</strong> {format(invoiceData.invoiceDate, 'PPP')}</p>
                   <p><strong>Due Date:</strong> {format(invoiceData.dueDate, 'PPP')}</p>
