@@ -131,7 +131,7 @@ export function InvoicePreviewModal({ isOpen, onOpenChange, invoiceData }: Invoi
                   {invoiceData.customer.phone && <p>{invoiceData.customer.phone}</p>}
                 </div>
                 <div className="text-right space-y-1" style={{wordBreak: 'break-word'}}>
-                  <h3 className="font-headline font-semibold mb-2 text-primary whitespace-nowrap">Invoice Details</h3>
+                  <h3 className="font-headline font-semibold mb-2 text-primary whitespace-nowrap">Invoice</h3>
                   <p><strong>Invoice #:</strong> {invoiceData.invoiceNumber}</p>
                   <p><strong>Date:</strong> {format(invoiceData.invoiceDate, 'PPP')}</p>
                   <p><strong>Due Date:</strong> {format(invoiceData.dueDate, 'PPP')}</p>
@@ -252,3 +252,6 @@ export function InvoicePreviewModal({ isOpen, onOpenChange, invoiceData }: Invoi
 
     
 
+
+
+    
