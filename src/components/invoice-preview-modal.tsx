@@ -119,7 +119,7 @@ export function InvoicePreviewModal({ isOpen, onOpenChange, invoiceData }: Invoi
             {/* From, To, Details */}
              <div className="grid grid-cols-3 gap-8 mb-8 text-sm">
                 <div className="space-y-1" style={{wordBreak: 'break-word'}}>
-                  <h3 className="font-headline font-semibold mb-2 text-primary whitespace-nowrap">Your Company</h3>
+                  <h3 className="font-headline font-semibold mb-2 text-primary whitespace-nowrap">Company</h3>
                   <p className="font-bold">{companyInfo.name}</p>
                   <p className="whitespace-pre-wrap">{companyInfo.address}</p>
                   <p>{companyInfo.email}</p>
@@ -251,3 +251,5 @@ export function InvoicePreviewModal({ isOpen, onOpenChange, invoiceData }: Invoi
     </Dialog>
   );
 }
+
+    

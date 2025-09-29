@@ -336,7 +336,7 @@ export default function InvoiceForm({ onInvoiceSaved, setInvoices }: InvoiceForm
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8" onDragEnter={handleDrag}>
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          <InvoiceSection title="Your Company" className="lg:col-span-1">
+          <InvoiceSection title="Company" className="lg:col-span-1">
             <div className="space-y-4">
               <FormField
                 control={form.control}
@@ -906,5 +906,7 @@ export default function InvoiceForm({ onInvoiceSaved, setInvoices }: InvoiceForm
     </Form>
   );
 }
+
+    
 
     
