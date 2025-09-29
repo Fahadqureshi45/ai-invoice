@@ -87,7 +87,7 @@ export function InvoicePreviewModal({ isOpen, onOpenChange, invoiceData }: Invoi
           imgWidth = imgHeight * canvasAspectRatio;
         }
 
-        const x = (pdfWidth - imgWidth) / 2; // Center the image
+        const x = 0; // Align to the left
         const y = 0;
 
         pdf.addImage(imgData, 'JPEG', x, y, imgWidth, imgHeight);
