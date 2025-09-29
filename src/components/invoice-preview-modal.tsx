@@ -63,12 +63,23 @@ export function InvoicePreviewModal({ isOpen, onOpenChange, invoiceData }: Invoi
   const handleDownloadPdf = () => {
     const input = document.getElementById('invoice-preview-content');
     if (input) {
-      html2canvas(input, { scale: 2 }).then((canvas) => {
-        const imgData = canvas.toDataURL('image/png');
+      html2canvas(input, { scale: 2, useCORS: true }).then((canvas) => {
+        const imgData = canvas.toDataURL('image/jpeg', 0.8); // Use JPEG with 80% quality
         const pdf = new jsPDF('p', 'mm', 'a4');
         const pdfWidth = pdf.internal.pageSize.getWidth();
+        const pdfHeight = pdf.internal.pageSize.getHeight();
+        const canvasWidth = canvas.width;
+        const canvasHeight = canvas.height;
+        const ratio = canvasWidth / canvasHeight;
+        const widthInPdf = pdfWidth;
+        const heightInPdf = widthInPdf / ratio;
+
+        if (heightInPdf > pdfHeight) {
+            // TODO: Handle multi-page PDFs if content is too long
+            console.warn("Content is too long for a single page PDF. It may be cut off.");
+        }
         
-        pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, 0);
+        pdf.addImage(imgData, 'JPEG', 0, 0, widthInPdf, heightInPdf);
         pdf.save(`invoice-${invoiceData.invoiceNumber}.pdf`);
       });
     }
@@ -111,14 +122,14 @@ export function InvoicePreviewModal({ isOpen, onOpenChange, invoiceData }: Invoi
                 <div className="space-y-1 whitespace-nowrap">
                   <h3 className="font-headline font-semibold mb-2 text-primary">Your Company</h3>
                   <p className="font-bold">{companyInfo.name}</p>
-                  <p>{companyInfo.address}</p>
+                  <p className="whitespace-pre-wrap">{companyInfo.address}</p>
                   <p>{companyInfo.email}</p>
                   {companyInfo.phone && <p>{companyInfo.phone}</p>}
                 </div>
                 <div className="space-y-1 whitespace-nowrap">
                   <h3 className="font-headline font-semibold mb-2 text-primary">Customer Information</h3>
                   <p className="font-bold">{invoiceData.customer.name}</p>
-                  <p>{invoiceData.customer.address}</p>
+                  <p className="whitespace-pre-wrap">{invoiceData.customer.address}</p>
                   <p>{invoiceData.customer.email}</p>
                   {invoiceData.customer.phone && <p>{invoiceData.customer.phone}</p>}
                 </div>
