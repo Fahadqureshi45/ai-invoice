@@ -34,7 +34,6 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
-import { DatePicker } from '@/components/date-picker';
 import { InvoiceSection } from '@/components/invoice-section';
 import { InvoicePreviewModal } from '@/components/invoice-preview-modal';
 import type { InvoiceData } from '@/lib/types';
@@ -44,6 +43,7 @@ import { useToast } from '@/hooks/use-toast';
 import { Separator } from './ui/separator';
 import Image from 'next/image';
 import { cn } from '@/lib/utils';
+import { format, parseISO } from 'date-fns';
 
 const invoiceItemSchema = z.object({
   id: z.string(),
@@ -60,6 +60,8 @@ const companyInfoSchema = z.object({
   logoUrl: z.string().optional(),
 });
 
+const toDate = (val: string | Date) => val instanceof Date ? val : parseISO(val);
+
 const invoiceFormSchema = z.object({
   id: z.string(),
   company: companyInfoSchema,
@@ -70,8 +72,8 @@ const invoiceFormSchema = z.object({
     phone: z.string().optional(),
   }),
   invoiceNumber: z.string().min(1, "Invoice number is required"),
-  invoiceDate: z.date({ required_error: "Invoice date is required" }),
-  dueDate: z.date({ required_error: "Due date is required" }),
+  invoiceDate: z.preprocess(toDate, z.date({ required_error: "Invoice date is required" })),
+  dueDate: z.preprocess(toDate, z.date({ required_error: "Due date is required" })),
   currency: z.string().min(1, "Currency is required"),
   paymentMethod: z.enum(['bank', 'paypal', 'binance', 'crypto']),
   paymentDetails: z.string().optional(),
@@ -109,8 +111,8 @@ export default function InvoiceForm({ onInvoiceSaved, setInvoices }: InvoiceForm
       company: { name: 'Your Company LLC', address: '123 Business Rd, Suite 456, City, State 78900', email: 'contact@yourcompany.com', phone: '(555) 123-4567', logoUrl: '' },
       customer: { name: '', email: '', address: '', phone: '' },
       invoiceNumber: '',
-      invoiceDate: undefined,
-      dueDate: undefined,
+      invoiceDate: new Date(),
+      dueDate: new Date(),
       currency: 'USD',
       paymentMethod: 'bank',
       paymentDetails: '',
@@ -512,13 +514,16 @@ export default function InvoiceForm({ onInvoiceSaved, setInvoices }: InvoiceForm
                 control={form.control}
                 name="invoiceDate"
                 render={({ field }) => (
-                  <FormItem className="flex flex-col">
+                  <FormItem>
                     <FormLabel>Invoice Date</FormLabel>
-                    <DatePicker 
-                      value={field.value} 
-                      onChange={field.onChange} 
-                      className="font-body"
-                    />
+                    <FormControl>
+                       <Input 
+                        type="date"
+                        value={field.value instanceof Date ? format(field.value, 'yyyy-MM-dd') : ''}
+                        onChange={(e) => field.onChange(e.target.valueAsDate)}
+                        className="font-body"
+                      />
+                    </FormControl>
                     <FormMessage />
                   </FormItem>
                 )}
@@ -527,13 +532,16 @@ export default function InvoiceForm({ onInvoiceSaved, setInvoices }: InvoiceForm
                 control={form.control}
                 name="dueDate"
                 render={({ field }) => (
-                  <FormItem className="flex flex-col">
+                  <FormItem>
                     <FormLabel>Due Date</FormLabel>
-                     <DatePicker 
-                      value={field.value} 
-                      onChange={field.onChange} 
-                      className="font-body"
-                    />
+                     <FormControl>
+                       <Input 
+                        type="date"
+                        value={field.value instanceof Date ? format(field.value, 'yyyy-MM-dd') : ''}
+                        onChange={(e) => field.onChange(e.target.valueAsDate)}
+                        className="font-body"
+                      />
+                    </FormControl>
                     <FormMessage />
                   </FormItem>
                 )}
@@ -886,14 +894,6 @@ export default function InvoiceForm({ onInvoiceSaved, setInvoices }: InvoiceForm
     </Form>
   );
 }
-
-    
-
-    
-
-
-
-    
 
     
 
