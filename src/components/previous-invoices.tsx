@@ -43,7 +43,7 @@ export function PreviousInvoices({ invoices }: PreviousInvoicesProps) {
         <>
           <ScrollArea className="h-72">
             <div className="space-y-4">
-              {invoices.map((invoice) => {
+              {[...invoices].reverse().map((invoice) => {
                 const currencySymbol = getCurrencySymbol(invoice.currency);
                 const subtotal = invoice.items.reduce((sum, item) => sum + item.quantity * item.rate, 0);
 
