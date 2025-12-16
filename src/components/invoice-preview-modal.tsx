@@ -96,7 +96,7 @@ export function InvoicePreviewModal({ isOpen, onOpenChange, invoiceData }: Invoi
         </DialogHeader>
         
         <ScrollArea className="max-h-[70vh] p-1">
-          <div className="p-6 border rounded-lg bg-card text-card-foreground min-w-[800px]" id="invoice-preview-content">
+          <div className="p-6 border rounded-lg bg-card text-card-foreground min-w-[800px]" id="invoice-preview-content" style={{ wordSpacing: '2px' }}>
             {/* Header */}
             <div className="flex justify-between items-start mb-8 pb-4 border-b">
                <div className="flex items-center gap-4">
