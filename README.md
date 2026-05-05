@@ -6,9 +6,13 @@ Professional invoice generation made easy with AI-powered suggestions.
 
 To take this project with you for local development or deployment to your own hosting:
 
-1. **Locate the Download Icon**: Look at the top navigation bar of the editor interface.
-2. **Click Download**: Find the icon that looks like a cloud with a downward-pointing arrow.
-3. **Save ZIP**: This will download a `.zip` file containing all the source code, components, and configuration files.
+1. **Locate the Download Icon**: Look at the top navigation bar of the editor interface (Cloud icon with a downward arrow).
+2. **Click Download**: This will download a `.zip` file containing all the source code.
+
+## Prerequisites
+
+- **Node.js**: version `18.18.0` or higher (Recommended: `20.x LTS`)
+- **NPM**: installed with Node.js
 
 ## Local Setup
 
