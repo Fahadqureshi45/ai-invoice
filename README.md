@@ -2,11 +2,13 @@
 
 Professional invoice generation made easy with AI-powered suggestions.
 
-## How to Download
+## How to Download This Project
 
-To take this project with you:
-1. Look for the **Download** (often a cloud icon with a down arrow) in the top navigation bar of Firebase Studio.
-2. This will download a ZIP file containing all the source code.
+To take this project with you for local development or deployment to your own hosting:
+
+1. **Locate the Download Icon**: Look at the top navigation bar of the editor interface.
+2. **Click Download**: Find the icon that looks like a cloud with a downward-pointing arrow.
+3. **Save ZIP**: This will download a `.zip` file containing all the source code, components, and configuration files.
 
 ## Local Setup
 
@@ -29,14 +31,28 @@ Once you've downloaded and extracted the ZIP file:
    ```
    Open [http://localhost:9002](http://localhost:9002) in your browser.
 
-## Deployment
+## Deployment to Shared Hosting (Node.js)
 
-To build the project for production:
-```bash
-npm run build
-```
+Since this is a Next.js app with server-side features (AI and PDF processing), your shared hosting **must support Node.js**.
 
-This project is configured for **Standalone Output**, which makes it compatible with most Node.js hosting environments. After building, the necessary files will be in `.next/standalone`.
+1. **Build the Standalone App**:
+   Run `npm run build` locally.
+
+2. **Prepare Deployment Files**:
+   Next.js creates a standalone production build in `.next/standalone`. You need to prepare this folder:
+   *   Copy the `public` folder from the root into `.next/standalone/public`.
+   *   Copy the `.next/static` folder from the root into `.next/standalone/.next/static`.
+
+3. **Upload to Server**:
+   Upload the entire contents of the `.next/standalone` folder to your server's web directory (e.g., `public_html` or a subfolder).
+
+4. **Environment Variables**:
+   In your hosting control panel (like cPanel "Setup Node.js App"), add an environment variable:
+   *   `GEMINI_API_KEY`: [Your Key]
+   *   `PORT`: [Assigned Port, usually 3000]
+
+5. **Start Application**:
+   Set the "Application startup file" in your hosting panel to `server.js`.
 
 ## Tech Stack
 
