@@ -108,7 +108,7 @@ export default function InvoiceForm({ onInvoiceSaved, setInvoices }: InvoiceForm
     resolver: zodResolver(invoiceFormSchema),
     defaultValues: {
       id: '',
-      company: { name: 'Your Company LLC', address: '123 Business Rd, Suite 456, City, State 78900', email: 'contact@yourcompany.com', phone: '(555) 123-4567', logoUrl: '' },
+      company: { name: '', address: '', email: '', phone: '', logoUrl: '' },
       customer: { name: '', email: '', address: '', phone: '' },
       invoiceNumber: '',
       invoiceDate: new Date(),
@@ -118,7 +118,7 @@ export default function InvoiceForm({ onInvoiceSaved, setInvoices }: InvoiceForm
       paymentDetails: '',
       paymentTerms: 'Net 30 Days',
       notes: 'Thank you for your business!',
-      items: [{ id: '', description: '', quantity: 1, rate: 0 }],
+      items: [{ id: '', description: '', quantity: undefined as any, rate: undefined as any }],
       taxRate: 0,
       discountType: 'percentage',
       discountValue: 0,
@@ -150,11 +150,6 @@ export default function InvoiceForm({ onInvoiceSaved, setInvoices }: InvoiceForm
       form.reset(getNewInvoiceData(savedCompanyInfo));
     } catch (error) {
       console.error("Failed to load data from local storage:", error);
-       toast({
-        title: "Error",
-        description: "Could not load saved data.",
-        variant: "destructive",
-      });
     }
   }, []); 
 
@@ -177,7 +172,7 @@ export default function InvoiceForm({ onInvoiceSaved, setInvoices }: InvoiceForm
       invoiceNumber: initialInvoiceNumber,
       invoiceDate: initialInvoiceDate,
       dueDate: initialDueDate,
-      items: [{ id: initialFirstItemId, description: '', quantity: 1, rate: 0 }],
+      items: [{ id: initialFirstItemId, description: '', quantity: undefined as any, rate: undefined as any }],
       taxRate: 0,
       discountType: 'percentage',
       discountValue: 0,
@@ -209,7 +204,7 @@ export default function InvoiceForm({ onInvoiceSaved, setInvoices }: InvoiceForm
     }
   }, [watchedCompany]);
 
-  const subtotal = watchedItems.reduce((sum, item) => sum + (item.quantity * item.rate), 0);
+  const subtotal = watchedItems.reduce((sum, item) => sum + ((item.quantity || 0) * (item.rate || 0)), 0);
   
   const discountAmount = React.useMemo(() => {
     const value = watchedDiscountValue || 0;
@@ -250,14 +245,9 @@ export default function InvoiceForm({ onInvoiceSaved, setInvoices }: InvoiceForm
       setCurrentInvoiceDataForPreview(data);
       setIsPreviewOpen(true);
       
-      // After saving, reset fields for a new invoice but keep company info
       const savedCompanyInfoRaw = localStorage.getItem('companyInfo');
       const savedCompanyInfo = savedCompanyInfoRaw ? JSON.parse(savedCompanyInfoRaw) : {};
-      const newInvoiceData = getNewInvoiceData(savedCompanyInfo);
-      newInvoiceData.discountValue = 0;
-      newInvoiceData.shippingCost = 0;
-      form.reset(newInvoiceData);
-
+      form.reset(getNewInvoiceData(savedCompanyInfo));
 
     } catch (error) {
        console.error("Failed to save invoice to local storage:", error);
@@ -270,7 +260,7 @@ export default function InvoiceForm({ onInvoiceSaved, setInvoices }: InvoiceForm
   };
 
   const handleAddItem = () => {
-    append({ id: crypto.randomUUID(), description: '', quantity: 1, rate: 0 });
+    append({ id: crypto.randomUUID(), description: '', quantity: undefined as any, rate: undefined as any });
   };
   
  const handleFile = (file: File) => {
@@ -390,7 +380,7 @@ export default function InvoiceForm({ onInvoiceSaved, setInvoices }: InvoiceForm
                   <FormItem>
                     <FormLabel>Company Name</FormLabel>
                     <FormControl>
-                      <Input placeholder="Your Company LLC" {...field} className="font-body"/>
+                      <Input placeholder="Your Company Name" {...field} className="font-body"/>
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -403,7 +393,7 @@ export default function InvoiceForm({ onInvoiceSaved, setInvoices }: InvoiceForm
                   <FormItem>
                     <FormLabel>Email</FormLabel>
                     <FormControl>
-                      <Input type="email" placeholder="contact@yourcompany.com" {...field} className="font-body"/>
+                      <Input type="email" placeholder="contact@company.com" {...field} className="font-body"/>
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -416,7 +406,7 @@ export default function InvoiceForm({ onInvoiceSaved, setInvoices }: InvoiceForm
                   <FormItem>
                     <FormLabel>Address</FormLabel>
                     <FormControl>
-                      <Textarea placeholder="123 Business Rd, City" {...field} className="font-body"/>
+                      <Textarea placeholder="123 Street, City" {...field} className="font-body"/>
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -429,7 +419,7 @@ export default function InvoiceForm({ onInvoiceSaved, setInvoices }: InvoiceForm
                   <FormItem>
                     <FormLabel>Phone (Optional)</FormLabel>
                     <FormControl>
-                      <Input placeholder="(555) 123-4567" {...field} className="font-body"/>
+                      <Input placeholder="(555) 000-0000" {...field} className="font-body"/>
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -616,7 +606,14 @@ export default function InvoiceForm({ onInvoiceSaved, setInvoices }: InvoiceForm
                       render={({ field }) => (
                         <FormItem>
                           <FormControl>
-                            <Input type="number" {...field} onChange={e => field.onChange(parseFloat(e.target.value) || 0)} className="font-body text-right" />
+                            <Input 
+                              type="number" 
+                              placeholder="0"
+                              {...field} 
+                              value={field.value ?? ''}
+                              onChange={e => field.onChange(e.target.value === '' ? undefined : parseFloat(e.target.value))} 
+                              className="font-body text-right" 
+                            />
                           </FormControl>
                           <FormMessage />
                         </FormItem>
@@ -632,7 +629,14 @@ export default function InvoiceForm({ onInvoiceSaved, setInvoices }: InvoiceForm
                            <FormControl>
                             <div className="relative">
                               <span className="absolute inset-y-0 left-0 flex items-center pl-3 text-muted-foreground">{currencySymbol}</span>
-                              <Input type="number" {...field} onChange={e => field.onChange(parseFloat(e.target.value) || 0)} className="font-body text-right pl-7" />
+                              <Input 
+                                type="number" 
+                                placeholder="0.00"
+                                {...field} 
+                                value={field.value ?? ''}
+                                onChange={e => field.onChange(e.target.value === '' ? undefined : parseFloat(e.target.value))} 
+                                className="font-body text-right pl-7" 
+                              />
                             </div>
                           </FormControl>
                           <FormMessage />
@@ -672,7 +676,7 @@ export default function InvoiceForm({ onInvoiceSaved, setInvoices }: InvoiceForm
                     <RadioGroup
                       onValueChange={(value) => {
                         field.onChange(value);
-                        form.setValue('paymentDetails', ''); // Reset details on change
+                        form.setValue('paymentDetails', ''); 
                       }}
                       defaultValue={field.value}
                       className="flex flex-col space-y-1"
@@ -796,8 +800,10 @@ export default function InvoiceForm({ onInvoiceSaved, setInvoices }: InvoiceForm
                             <Input
                             id="discount"
                             type="number"
+                            placeholder="0"
                             {...field}
-                            onChange={e => field.onChange(parseFloat(e.target.value) || 0)}
+                            value={field.value ?? ''}
+                            onChange={e => field.onChange(e.target.value === '' ? undefined : parseFloat(e.target.value))}
                             className="font-body text-right rounded-r-none"
                             />
                         </FormControl>
@@ -843,7 +849,14 @@ export default function InvoiceForm({ onInvoiceSaved, setInvoices }: InvoiceForm
                   <FormLabel className="font-headline text-lg">Tax Rate (%)</FormLabel>
                   <div className="flex items-center w-1/3 max-w-[150px]">
                     <FormControl>
-                      <Input type="number" {...field} onChange={e => field.onChange(parseFloat(e.target.value) || 0)} className="font-body text-right" />
+                      <Input 
+                        type="number" 
+                        placeholder="0"
+                        {...field} 
+                        value={field.value ?? ''}
+                        onChange={e => field.onChange(e.target.value === '' ? undefined : parseFloat(e.target.value))} 
+                        className="font-body text-right" 
+                      />
                     </FormControl>
                      <FormMessage className="ml-2" />
                   </div>
@@ -864,7 +877,14 @@ export default function InvoiceForm({ onInvoiceSaved, setInvoices }: InvoiceForm
                     <FormControl>
                       <div className="relative">
                         <span className="absolute inset-y-0 left-0 flex items-center pl-3 text-muted-foreground">{currencySymbol}</span>
-                        <Input type="number" {...field} onChange={e => field.onChange(parseFloat(e.target.value) || 0)} className="font-body text-right pl-7" />
+                        <Input 
+                          type="number" 
+                          placeholder="0"
+                          {...field} 
+                          value={field.value ?? ''}
+                          onChange={e => field.onChange(e.target.value === '' ? undefined : parseFloat(e.target.value))} 
+                          className="font-body text-right pl-7" 
+                        />
                       </div>
                     </FormControl>
                      <FormMessage className="ml-2" />
@@ -894,7 +914,3 @@ export default function InvoiceForm({ onInvoiceSaved, setInvoices }: InvoiceForm
     </Form>
   );
 }
-
-    
-
-    
