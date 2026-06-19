@@ -101,7 +101,7 @@ export function InvoicePreviewModal({ isOpen, onOpenChange, invoiceData }: Invoi
             <div className="flex justify-between items-start mb-8 pb-4 border-b">
                <div className="flex items-center gap-4">
                 {companyInfo.logoUrl && (
-                  <div className="relative w-[150px] h-[100px]">
+                  <div className="relative w-[200px] h-[50px]">
                     <Image src={companyInfo.logoUrl} alt={`${companyInfo.name} logo`} fill style={{ objectFit: 'contain' }} />
                   </div>
                 )}
